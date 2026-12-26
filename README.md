@@ -1,5 +1,7 @@
 # Quin any sona?
 
+https://jmtxnews.github.io/gitster/
+
 Joc per a dos equips: escolteu un fragment de cançó i col·loqueu-la per any en la vostra línia del temps.
 
 ## Publicar-lo
