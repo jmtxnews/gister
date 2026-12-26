@@ -18,7 +18,7 @@ const CONFIG = {
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
     { nom: "Hitster", id: "12204287271" },
     { nom: "Indie Spain", id: "6168909284" },
-    { nom: "Metal Essentials", id: "2655390504" },
+    { nom: "Metal Temazos", id: "2655390504" },
     
   ],
   llista: "",                // llista de Deezer per defecte
