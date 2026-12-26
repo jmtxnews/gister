@@ -102,6 +102,14 @@ body.tv:not(.lobby) header{align-self:stretch;justify-content:flex-start;text-al
 body.tv:not(.lobby) #subtitol{display:none}
 body.tv #info{min-height:4vh}
 body.tv .equip{margin:.5vh 0}
+#suggerides{display:flex;flex-wrap:wrap;gap:1vw}
+.llista{display:grid;justify-items:center;border-radius:12px;padding:8px;margin:0 0 1vh;border:4px solid transparent;font-size:2vh}
+.llista img{width:12vh;height:12vh;border-radius:8px}
+.llista.triada{border-color:var(--groc)}
+#confirma{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(90vw,360px);background:var(--paper);color:var(--tinta);border:4px solid var(--groc);border-radius:16px;padding:12px;font-weight:700}
+#confirma span{display:block}
+#confirma button{background:var(--groc)}
+body.mobil #reinicia,body.mobil #suggerides{display:none}
 </style>
 </head>
 <body>
@@ -128,6 +136,7 @@ body.tv .equip{margin:.5vh 0}
 </script>
 <div id="info">Carregant…</div>
 <div id="config">
+  <div id="suggerides"></div>
   <p><input id="llista" size="40" placeholder="Enllaç o número de la llista de Deezer"></p>
   <div id="equips">
     <label>Equip 1<input id="nom0" maxlength="20" placeholder="Nom de l'equip"><small id="estat0">Sense mòbil</small></label>
@@ -143,6 +152,8 @@ body.tv .equip{margin:.5vh 0}
 </div>
 <div id="linies"></div>
 <button id="veu_qr" hidden>Codi per als mòbils</button>
+<button id="reinicia" hidden>Torna a començar</button>
+<div id="confirma" hidden><span></span><button id="si">Sí</button><button id="no">No</button></div>
 <div id="sala"><p></p><div id="qr"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -228,6 +239,23 @@ function lobby(){
 function registra(n,v){
   noms[n]=String(v||"").trim().slice(0,20);$("#nom"+n).value=noms[n];envia();
 }
+function reinicia(){
+  if(carregant) return;
+  audio.pause();linies=null;error=null;en_joc=false;
+  $("#linies").innerHTML="";$("#confirma").hidden=true;
+  $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
+  $("#config").hidden=$("#sala").hidden=false;
+  document.body.classList.add("lobby");
+  $("#info").textContent="Trieu una llista i comenceu.";
+  envia();
+}
+// Confirmació abans de col·locar
+function demana(i){
+  $("#confirma span").textContent="La col·loquem ací?";$("#confirma").hidden=false;
+  if(SALA) host.send({a:"mira",i}); else mira(i);
+  $("#si").onclick=()=>{$("#confirma").hidden=true;fes("colloca",i);};
+  $("#no").onclick=()=>{$("#confirma").hidden=true;if(SALA) host.send({a:"mira",i:null}); else mira(null);};
+}
 function mira(i){
   document.querySelectorAll(".forat.damunt").forEach(f=>f.classList.remove("damunt"));
   const f=document.querySelectorAll("#linies .linia")[torn]?.querySelector(`.forat[data-i="${+i}"]`);
@@ -248,7 +276,7 @@ function creaSala(){
     c.on("data",d=>{
       if(d.a==="nom") return registra(n,d.nom);
       if(d.a==="mira"){ if(n===torn) mira(d.i); return; }
-      if(linies&&(n===torn||acabat)) accio(d.a,d.i); // només actua qui té el torn
+      if(linies&&!carregant&&(n===torn||acabat)) accio(d.a,d.i); // només actua qui té el torn
     });
     c.on("close",()=>{mobils[n]=null;lobby();});
     lobby();envia();
@@ -258,7 +286,7 @@ function creaSala(){
 // ---------- Comú ----------
 const fes=(a,i)=>SALA?host.send({a,i}):accio(a,i);
 function pinta(v){
-  vista=v;
+  vista=v;$("#confirma").hidden=true;
   const meu=!SALA||v.torn===jo, obert=meu&&!v.colocada&&!v.acabat;
   $("#info").textContent=SALA?`${v.noms[jo]||"Equip "+(jo+1)}. ${v.text}`:v.text;
   $("#agafa").hidden=$("#sona").hidden=!obert;
@@ -276,7 +304,7 @@ function pinta(v){
     const forat=i=>{
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=SALA?"Col·loca ací":"+";
-      b.onclick=()=>fes("colloca",i);l.append(b);
+      b.onclick=()=>demana(i);l.append(b);
     };
     linia.forEach((c,i)=>{
       forat(i);
@@ -317,7 +345,7 @@ $("#agafa").onpointerdown=e=>{
   };
   const solta=()=>{
     removeEventListener("pointermove",mou);removeEventListener("pointerup",solta);
-    f.remove();if(desti) fes("colloca",+desti.dataset.i);
+    f.remove();if(desti) demana(+desti.dataset.i);
   };
   addEventListener("pointermove",mou);addEventListener("pointerup",solta);mou(e);
 };
@@ -333,7 +361,8 @@ if(SALA){
     host.on("open",()=>$("#inscripcio").hidden=false);
     host.on("data",v=>{
       jo=v.jo;
-      if(v.espera){$("#info").textContent=v.noms[jo]?`Inscrits: ${v.noms[jo]}. Espereu que comence la partida.`:"Poseu nom al vostre equip.";return;}
+      if(v.espera){
+        $("#misteri").hidden=$("#confirma").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";$("#info").textContent=v.noms[jo]?`Inscrits: ${v.noms[jo]}. Espereu que comence la partida.`:"Poseu nom al vostre equip.";return;}
       $("#inscripcio").hidden=true;$("#misteri").hidden=false;pinta(v);
     });
     $("#inscriu").onclick=()=>host.send({a:"nom",nom:$("#nom").value});
@@ -345,6 +374,20 @@ if(!SALA){
   $("#info").textContent="Posa la teua llista de Deezer (ha de ser pública).";
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
   creaSala();
+  let segur;
+  const bot=$("#reinicia"), text_bot=bot.textContent;
+  bot.onclick=()=>{
+    if(bot.textContent===text_bot){bot.textContent="Segur? Torna a polsar";segur=setTimeout(()=>bot.textContent=text_bot,4000);return;}
+    clearTimeout(segur);bot.textContent=text_bot;reinicia();
+  };
+  // Llistes suggerides (config.js)
+  (CONFIG.llistes||[]).forEach(async ll=>{
+    const b=document.createElement("button"), img=document.createElement("img"), t=document.createElement("span");
+    b.className="llista";img.alt="";t.textContent=ll.nom;b.append(img,t);$("#suggerides").append(b);
+    b.onclick=()=>{$("#llista").value=ll.id;
+      document.querySelectorAll(".llista").forEach(x=>x.classList.toggle("triada",x===b));};
+    try{img.src=(await deezer("playlist/"+ll.id)).picture_medium;}catch(e){img.hidden=true;}
+  });
   [0,1].forEach(n=>$("#nom"+n).oninput=e=>{noms[n]=e.target.value.trim();envia();});
   $("#veu_qr").onclick=()=>$("#sala").hidden=!$("#sala").hidden;
   $("#comenca").onclick=async()=>{
@@ -357,7 +400,7 @@ if(!SALA){
     try{
       pistes=(await deezer(`playlist/${id}/tracks?limit=500`)).data.map(t=>t.id);
       try{localStorage.llista=id;}catch(e){}
-      document.body.classList.remove("lobby");$("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=false;
+      document.body.classList.remove("lobby");$("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=false;
       await inici();
       if(!linies){document.body.classList.add("lobby");$("#misteri").hidden=true;$("#sala").hidden=false;en_joc=false;}
     }catch(e){en_joc=false;$("#info").textContent="No he pogut obrir la llista: "+e.message;}

@@ -13,6 +13,9 @@ const CONFIG = {
     destacat: "#ff4f8b"      // caixa de la cançó
   },
   fonts: { titols: "Bungee", text: "Nunito" },   // noms de Google Fonts
+  llistes: [                 // suggeriments: nom i número de llista pública
+    // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
+  ],
   llista: "",                // llista de Deezer per defecte
   objectiu: 10,              // cartes per a guanyar
   anys: { "Take On Me": 1984 },          // correccions: "Títol": any
