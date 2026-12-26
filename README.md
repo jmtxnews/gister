@@ -1,130 +1,133 @@
 # 🎵 Quin any sona?
 
-**[Demo](https://jmtxnews.github.io/gitster/)** · [Valencià](#valencià) · [Castellano](#castellano) · [English](#english)
+**[▶️ Juga · Juega · Play](https://jmtxnews.github.io/gitster/)**
+
+[Valencià](#valencià) · [Castellano](#castellano) · [English](#english)
 
 ## Valencià
 
-Joc web per a endevinar l'any de les cançons, amb tele com a tauler i mòbils com a comandament. És HTML i JavaScript, sense servidor ni compilació, i pots fer-te'l teu en pocs minuts.
+Joc web per a ordenar cançons per any de publicació. És HTML i JavaScript, sense servidor propi ni compilació.
+
+### Com es juga
+**Per equips.** La tele o l'ordinador fa de tauler i dos equips juguen des del mòbil, entrant amb un codi QR. Cada equip comença amb una cançó. En el seu torn polsa «Escolta», discutix, col·loca la cançó en la línia del temps i confirma. Si l'encerta, se la queda. El torn canvia a soles i les jugades no es desfan. Guanya qui arriba abans a 10 cartes. Si un mòbil es desconnecta, torna a connectar-se sol.
+
+**En solitari** (`solo.html`). Tres vides i un màxim de 10 cançons. Hi ha partida lliure amb rècord i un repte diari, igual per a tothom, amb resultat per a compartir.
 
 ### Fes la teua còpia
-1. Fes un **Fork** d'este repositori.
+1. Fes un **Fork** del repositori.
 2. En **Settings → Pages**, tria *Deploy from a branch*, branca `main`, carpeta `/ (root)`.
-3. Obri `https://EL-TEU-USUARI.github.io/NOM-DEL-REPOSITORI/`.
+3. En **Actions**, activa els fluxos de treball i executa **Calcula els anys** amb *Run workflow*.
+4. Obri `https://EL-TEU-USUARI.github.io/NOM-DEL-REPOSITORI/`.
 
-### Personalitza'l
-Quasi tot es canvia en `config.js`, des del mateix GitHub:
+Canvia també l'adreça que apareix en el `User-Agent` de `genera-anys.mjs` per la del teu repositori.
 
-```js
-titol: "Quin any sona?",
-llistes: [
-  { nom: "Hitster Rock", id: "14942764043" },
-],
-objectiu: 10,
-anys: { "Take On Me": 1984 },
-```
-
-També hi ha `subtitol`, `peu`, `logo`, `favicon`, `colors`, `fonts` (de Google Fonts), `idioma`, `llista` i `videos`. L'`id` d'una llista és el número final del seu enllaç de Deezer, i la llista ha de ser pública. Els textos poden ser únics o per idioma: `{ ca: "…", es: "…", en: "…" }`.
-
-### Estructura
-| Fitxer | Què conté |
+### Configuració (`config.js`)
+| Clau | Què fa |
 |---|---|
-| `index.html` | Joc, estils i connexió amb els mòbils |
-| `config.js` | La teua configuració |
-| `idiomes.js` | Traduccions al castellà i l'anglés |
-| `logo.svg, favicon.svg` | Imatges |
+| `titol`, `subtitol`, `peu` | Textos. Poden ser únics o `{ ca, es, en }` |
+| `logo`, `favicon`, `colors`, `fonts` | Aspecte (fonts de Google Fonts) |
+| `idioma` | `ca`, `es` o `en` |
+| `llistes` | Llistes suggerides: `{ nom: "Rock", id: "14942764043" }` |
+| `llista`, `diaria` | Llista per defecte i llista del repte diari |
+| `objectiu`, `espera` | Cartes per a guanyar i segons abans de passar el torn |
+| `anys`, `videos` | Any o videoclip d'una cançó, per títol |
 
-### Prova'l en local
-Des de la carpeta del projecte. Per a connectar mòbils, obri la web amb la IP de l'ordinador, no amb `localhost`:
+L'`id` és el número final de l'enllaç d'una llista **pública** de Deezer.
 
-```
-python3 -m http.server 8000
-```
+### D'on ixen els anys
+Deezer sovint dona la data d'una reedició. Per això una acció de GitHub busca en MusicBrainz l'any original de les cançons de les teues llistes i el guarda en `anys-llistes.js`. S'executa en canviar `config.js`, cada nit o a mà, i només calcula les cançons noves. Les que no troba se salten. En una llista apegada a mà, la cerca es fa durant la partida i és més lenta. El que poses en `anys` sempre mana. La base de dades pot tindre errors.
 
-### Cal saber
-Necessita internet: usa l'API de Deezer (fragments de 30 segons), PeerJS per a connectar els mòbils, i YouTube per als videoclips. Comprova les condicions d'estos serveis abans de fer-ne un ús públic. L'any que dona Deezer pot ser el d'una reedició: corregix-lo en `anys`.
-
----
+En els forks i en repositoris sense activitat, GitHub pot desactivar l'execució programada: es torna a activar en **Actions**.
 
 ## Castellano
 
-Juego web para adivinar el año de las canciones, con la tele como tablero y los móviles como mando. Es HTML y JavaScript, sin servidor ni compilación, y puedes hacerlo tuyo en pocos minutos.
+Juego web para ordenar canciones por año de publicación. Es HTML y JavaScript, sin servidor propio ni compilación.
+
+### Cómo se juega
+**Por equipos.** La tele o el ordenador hace de tablero y dos equipos juegan desde el móvil, entrando con un código QR. Cada equipo empieza con una canción. En su turno pulsa «Escuchar», debate, coloca la canción en la línea del tiempo y confirma. Si acierta, se la queda. El turno cambia solo y las jugadas no se deshacen. Gana quien llega antes a 10 cartas. Si un móvil se desconecta, vuelve a conectarse solo.
+
+**En solitario** (`solo.html`). Tres vidas y un máximo de 10 canciones. Hay partida libre con récord y un reto diario, igual para todos, con resultado para compartir.
 
 ### Crea tu copia
-1. Haz un **Fork** de este repositorio.
+1. Haz un **Fork** del repositorio.
 2. En **Settings → Pages**, elige *Deploy from a branch*, rama `main`, carpeta `/ (root)`.
-3. Abre `https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`.
+3. En **Actions**, activa los flujos de trabajo y ejecuta **Calcula els anys** con *Run workflow*.
+4. Abre `https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`.
 
-### Personalízalo
-Casi todo se cambia en `config.js`, desde el propio GitHub:
+Cambia también la dirección que aparece en el `User-Agent` de `genera-anys.mjs` por la de tu repositorio.
 
-```js
-titol: "Quin any sona?",
-llistes: [
-  { nom: "Hitster Rock", id: "14942764043" },
-],
-objectiu: 10,
-anys: { "Take On Me": 1984 },
-```
-
-También están `subtitol`, `peu`, `logo`, `favicon`, `colors`, `fonts` (de Google Fonts), `idioma`, `llista` y `videos`. El `id` de una lista es el número final de su enlace de Deezer, y la lista debe ser pública. Los textos pueden ser únicos o por idioma: `{ ca: "…", es: "…", en: "…" }`.
-
-### Estructura
-| Archivo | Qué contiene |
+### Configuración (`config.js`)
+| Clave | Qué hace |
 |---|---|
-| `index.html` | Juego, estilos y conexión con los móviles |
-| `config.js` | Tu configuración |
-| `idiomes.js` | Traducciones al castellano y al inglés |
-| `logo.svg, favicon.svg` | Imágenes |
+| `titol`, `subtitol`, `peu` | Título, subtítulo y pie. Pueden ser únicos o `{ ca, es, en }` |
+| `logo`, `favicon`, `colors`, `fonts` | Aspecto (fuentes de Google Fonts) |
+| `idioma` | `ca`, `es` o `en` |
+| `llistes` | Listas sugeridas: `{ nom: "Rock", id: "14942764043" }` |
+| `llista`, `diaria` | Lista por defecto y lista del reto diario |
+| `objectiu`, `espera` | Cartas para ganar y segundos antes de pasar el turno |
+| `anys`, `videos` | Año o videoclip de una canción, por título |
 
-### Pruébalo en local
-Desde la carpeta del proyecto. Para conectar móviles, abre la web con la IP del ordenador, no con `localhost`:
+El `id` es el número final del enlace de una lista **pública** de Deezer.
 
-```
-python3 -m http.server 8000
-```
+### De dónde salen los años
+Deezer a menudo da la fecha de una reedición. Por eso una acción de GitHub busca en MusicBrainz el año original de las canciones de tus listas y lo guarda en `anys-llistes.js`. Se ejecuta al cambiar `config.js`, cada noche o a mano, y solo calcula las canciones nuevas. Las que no encuentra se saltan. En una lista pegada a mano, la búsqueda se hace durante la partida y es más lenta. Lo que pongas en `anys` siempre manda. La base de datos puede tener errores.
 
-### Conviene saber
-Necesita internet: usa la API de Deezer (fragmentos de 30 segundos), PeerJS para conectar los móviles y YouTube para los videoclips. Revisa las condiciones de estos servicios antes de darle un uso público. El año que da Deezer puede ser el de una reedición: corrígelo en `anys`.
-
----
+En los forks y en repositorios sin actividad, GitHub puede desactivar la ejecución programada: se reactiva en **Actions**.
 
 ## English
 
-A web game about guessing the release year of songs, with the TV as the board and phones as controllers. Plain HTML and JavaScript, no server or build step, so you can make it your own in a few minutes.
+A web game about putting songs in order of release year. Plain HTML and JavaScript, with no server of your own and no build step.
+
+### How to play
+**Teams.** The TV or computer is the board and two teams play from their phones, joining with a QR code. Each team starts with one song. On your turn press “Listen”, discuss, place the song on your timeline and confirm. If you are right, you keep it. The turn passes on its own and moves cannot be undone. The first team to 10 cards wins. A phone that drops reconnects by itself.
+
+**Solo** (`solo.html`). Three lives and up to 10 songs. There is free play with a best score, and a daily challenge, the same for everyone, with a result you can share.
 
 ### Make your copy
-1. **Fork** this repository.
+1. **Fork** the repository.
 2. In **Settings → Pages**, choose *Deploy from a branch*, branch `main`, folder `/ (root)`.
-3. Open `https://YOUR-USER.github.io/REPOSITORY-NAME/`.
+3. In **Actions**, enable workflows and run **Calcula els anys** with *Run workflow*.
+4. Open `https://YOUR-USER.github.io/REPOSITORY-NAME/`.
 
-### Customise it
-Almost everything is changed in `config.js`, right on GitHub:
+Also change the address in the `User-Agent` inside `genera-anys.mjs` to your own repository.
 
-```js
-titol: "Quin any sona?",
-llistes: [
-  { nom: "Hitster Rock", id: "14942764043" },
-],
-objectiu: 10,
-anys: { "Take On Me": 1984 },
-```
-
-There are also `subtitol` (subtitle), `peu` (footer), `logo`, `favicon`, `colors`, `fonts` (Google Fonts), `idioma` (default language), `llista` (default playlist) and `videos`. A playlist `id` is the final number in its Deezer link, and the playlist must be public. Texts can be a single string or one per language: `{ ca: "…", es: "…", en: "…" }`.
-
-### Structure
-| File | What it holds |
+### Settings (`config.js`)
+| Key | What it does |
 |---|---|
-| `index.html` | Game, styles and phone connection |
-| `config.js` | Your settings |
-| `idiomes.js` | Spanish and English translations |
-| `logo.svg, favicon.svg` | Images |
+| `titol`, `subtitol`, `peu` | Title, subtitle, footer. One string or `{ ca, es, en }` |
+| `logo`, `favicon`, `colors`, `fonts` | Look (Google Fonts) |
+| `idioma` | `ca`, `es` or `en` |
+| `llistes` | Suggested playlists: `{ nom: "Rock", id: "14942764043" }` |
+| `llista`, `diaria` | Default playlist and daily challenge playlist |
+| `objectiu`, `espera` | Cards needed to win and seconds before the turn passes |
+| `anys`, `videos` | Year or music video for a song, by title |
 
-### Run it locally
-From the project folder. To connect phones, open the page using your computer’s IP address, not `localhost`:
+The `id` is the final number in the link of a **public** Deezer playlist.
 
+### Where the years come from
+Deezer often reports a reissue date. A GitHub Action therefore looks up the original year of every song in your playlists on MusicBrainz and saves it in `anys-llistes.js`. It runs when `config.js` changes, nightly or by hand, and only works out new songs. Songs it cannot find are skipped. For a pasted playlist the lookup happens during the game, which is slower. Anything you set in `anys` always wins. The database can contain mistakes.
+
+GitHub may disable scheduled runs on forks and inactive repositories: re-enable them under **Actions**.
+
+---
+
+## Fitxers · Archivos · Files
+| | Valencià · Castellano · English |
+|---|---|
+| `index.html` | Joc per equips · Juego por equipos · Team game |
+| `solo.html` | Mode en solitari · Modo en solitario · Solo mode |
+| `config.js` | Configuració · Configuración · Settings |
+| `idiomes.js` | Traduccions · Traducciones · Translations |
+| `anys.js` | Cerca de l'any · Búsqueda del año · Year lookup |
+| `anys-llistes.js` | Anys calculats (automàtic) · Años calculados · Computed years |
+| `genera-anys.mjs`, `.github/workflows/anys.yml` | Acció de GitHub · Acción de GitHub · GitHub Action |
+| `logo.svg`, `favicon.svg` | Imatges · Imágenes · Images |
+
+## Proves en local · Pruebas en local · Local testing
 ```
 python3 -m http.server 8000
 ```
+Mòbils: usa la IP de l'ordinador, no `localhost` · Móviles: usa la IP del ordenador · Phones: use your computer’s IP address.
 
-### Good to know
-It needs internet access: it uses the Deezer API (30-second previews), PeerJS to connect phones and YouTube for music videos. Check the terms of those services before using it publicly. Deezer may report a reissue year: fix it under `anys`.
+## Serveis · Servicios · Services
+[Deezer](https://developers.deezer.com) · [MusicBrainz](https://musicbrainz.org) · [PeerJS](https://peerjs.com) · YouTube. Reviseu les seues condicions · Revisad sus condiciones · Check their terms.
