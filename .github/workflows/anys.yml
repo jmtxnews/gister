@@ -1,0 +1,32 @@
+name: Calcula els anys
+on:
+  push:
+    paths: [config.js, genera-anys.mjs, .github/workflows/anys.yml]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: anys
+jobs:
+  anys:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node genera-anys.mjs
+      - name: Guarda i publica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add anys-llistes.js
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -m "Actualitza els anys"
+          git pull --rebase
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds
