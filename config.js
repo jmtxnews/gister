@@ -23,6 +23,6 @@ const CONFIG = {
   ],
   llista: "",                // llista de Deezer per defecte
   objectiu: 10,              // cartes per a guanyar
-  anys: { "Take On Me": 1984, "Waka Waka": 2010},          // correccions: "Títol": any
+  anys: { "Take On Me": 1984, "Kijk Eens In De Poppetjes Van Mijn Ogen": 1951, "Waka Waka": 2010, "Surf City": 1963, "All I Have To Do Is Dream": 1984, "Of All Living Creatures, Why a Human Being?": 2009, "F.D.A.C.": 2017, "Revelación": 2019, "Enter Sandman": 1998},          // correccions: "Títol": any
   videos: { "Take On Me": "djV11Xbc914" } // "Títol": "id de YouTube"
 };
