@@ -30,6 +30,11 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 20p
 .carta img{width:110px;margin:0 auto;border-radius:8px}.carta.girada.foto{flex-basis:170px}
 #equips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #equips label{display:grid;gap:6px;background:color-mix(in srgb,var(--paper) 10%,transparent);padding:12px;border-radius:12px;font-weight:700}
+.carta{position:relative;overflow:hidden;background-size:cover;background-position:center;justify-content:space-between;padding:0;color:#fff}
+.carta b{background:#000a;padding:2px 0}.carta span{background:#000b;padding:6px;font-size:.85rem}
+body:not(.mobil) .linia{flex-wrap:wrap;justify-content:center;padding:8px 4px}
+body:not(.mobil) .linia>*{margin:0}
+progress{width:min(360px,90%);height:12px;accent-color:var(--groc)}
 h2{margin:12px 0 0;font-size:1.1rem}h2.torn{color:var(--groc)}
 #qr{display:inline-block;background:#fff;padding:8px;border-radius:8px}
 body.mobil #marc,body.mobil #sala,body.mobil #config,body.mobil #veu_qr{display:none}
@@ -157,6 +162,11 @@ function lobby(){
 function registra(n,v){
   noms[n]=String(v||"").trim().slice(0,20);$("#nom"+n).value=noms[n];envia();
 }
+function mira(i){
+  document.querySelectorAll(".forat.damunt").forEach(f=>f.classList.remove("damunt"));
+  const f=document.querySelectorAll("#linies .linia")[torn]?.querySelector(`.forat[data-i="${+i}"]`);
+  if(i!==null&&f){f.classList.add("damunt");f.scrollIntoView({block:"nearest",behavior:"smooth"});}
+}
 function creaSala(){
   const codi=Math.random().toString(36).slice(2,6);
   const peer=new Peer(PREFIX+codi);
@@ -171,6 +181,7 @@ function creaSala(){
     mobils[n]=c;
     c.on("data",d=>{
       if(d.a==="nom") return registra(n,d.nom);
+      if(d.a==="mira"){ if(n===torn) mira(d.i); return; }
       if(linies&&(n===torn||acabat)) accio(d.a,d.i); // només actua qui té el torn
     });
     c.on("close",()=>{mobils[n]=null;lobby();});
@@ -190,9 +201,10 @@ function pinta(v){
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{
     const n=SALA?jo:k, actiu=obert&&n===v.torn;
-    const h=document.createElement("h2");h.textContent=`${v.noms[n]||"Equip "+(n+1)}: ${linia.length} cartes`;
+    const h=document.createElement("h2");h.textContent=`${v.noms[n]||"Equip "+(n+1)}: ${linia.length} de ${OBJECTIU} cartes`;
     if(n===v.torn) h.className="torn";
-    const l=document.createElement("div");l.className="linia";cont.append(h,l);
+    const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
+    cont.append(h,p,l);
     const forat=i=>{
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent="+";
@@ -201,14 +213,13 @@ function pinta(v){
     linia.forEach((c,i)=>{
       forat(i);
       const d=document.createElement("div");d.className="carta";
-      const cara=()=>{d.classList.remove("girada","foto");d.innerHTML=`<span></span><b>${+c.any}</b><span></span>`;
-        d.firstChild.textContent=c.titol;d.lastChild.textContent=c.autor;};
+      const cara=()=>{d.classList.remove("girada");d.style.backgroundImage=`url("${c.portada}")`;
+        d.innerHTML=`<b>${+c.any}</b><span></span>`;d.lastChild.textContent=c.titol+" · "+c.autor;};
       cara();
       d.onclick=()=>{
         if(d.classList.contains("girada")) return cara();
-        d.classList.add("girada");
-        if(!c.video){d.classList.add("foto");d.innerHTML=`<img src="${c.portada}" alt="Portada"><span></span>`;
-          d.lastChild.textContent=c.titol;return;}
+        if(!c.video) return;
+        d.classList.add("girada");d.style.backgroundImage="";
         d.innerHTML=`<iframe src="https://www.youtube.com/embed/${c.video}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="Vídeo"></iframe>`;
       };
       l.append(d);
@@ -221,12 +232,14 @@ $("#seguent").onclick=()=>fes("seguent");
 // Arrossegar (ratolí i dit)
 $("#agafa").onpointerdown=e=>{
   const f=e.target.cloneNode(true);f.className="fantasma";f.id="agafa";document.body.append(f);
-  let desti=null;
+  let desti=null,darrer=null;
   const mou=e=>{
     f.style.left=e.clientX+"px";f.style.top=e.clientY+"px";
     desti?.classList.remove("damunt");
     desti=document.elementFromPoint(e.clientX,e.clientY)?.closest(".forat");
     desti?.classList.add("damunt");
+    const i=desti?+desti.dataset.i:null;
+    if(SALA&&i!==darrer){darrer=i;host.send({a:"mira",i});}
   };
   const solta=()=>{
     removeEventListener("pointermove",mou);removeEventListener("pointerup",solta);
