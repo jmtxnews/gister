@@ -159,6 +159,7 @@ body.tv #temps{width:14vw}
 #sonades img{width:9vh;height:9vh;border-radius:8px}
 #confeti i{position:absolute;top:-4vh;width:1vh;height:2vh;animation:cau 4s linear infinite;pointer-events:none}
 @keyframes cau{to{transform:translateY(108vh) rotate(720deg)}}
+#solo{color:var(--groc);font-weight:700}
 </style>
 </head>
 <body>
@@ -188,6 +189,7 @@ body.tv #temps{width:14vw}
     <button data-l="es" title="Castellano"><svg viewBox="0 0 27 18"><path fill="#aa151b" d="M0 0h27v18H0z"/><path fill="#f1bf00" d="M0 4.5h27v9H0z"/></svg></button>
     <button data-l="en" title="English"><svg viewBox="0 0 27 18"><path fill="#012169" d="M0 0h27v18H0z"/><path stroke="#fff" stroke-width="3.6" d="M0 0l27 18M27 0L0 18"/><path stroke="#c8102e" stroke-width="1.4" d="M0 0l27 18M27 0L0 18"/><path stroke="#fff" stroke-width="6" d="M13.5 0v18M0 9h27"/><path stroke="#c8102e" stroke-width="3.6" d="M13.5 0v18M0 9h27"/></svg></button>
   </div>
+  <a id="solo" href="solo.html"></a>
   <div id="suggerides"></div>
   <p><input id="llista" size="40" placeholder="Enllaç o número de la llista de Deezer (ha de ser pública)"></p>
   <div id="equips">
@@ -209,7 +211,7 @@ body.tv #temps{width:14vw}
 <button id="ajuda_bt" aria-label="Ajuda">? Ajuda</button>
 <div id="ajuda" hidden>
   <h2>Com es juga</h2>
-  <p><b>El teu torn:</b> polsa «Escolta», tria on va la cançó per any i confirma. Després, «Passa el torn».</p>
+  <p><b>El teu torn:</b> polsa «Escolta», tria on va la cançó per any i confirma. El torn canvia a soles.</p>
   <p><b>Guanya</b> qui arriba abans a <span id="meta"></span> cartes.</p>
   <button id="tanca">Tanca</button>
 </div>
@@ -235,6 +237,7 @@ function idioma(l){
   const posa=(sel,clau,...a)=>{const e=$(sel);e.textContent=T(clau,...a);};
   for(const [sel,k] of [["#comenca","Comença la partida"],["#inscriu","Inscriu l'equip"],["#agafa","Arrossega’m a la línia del temps"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","Torna a començar"],["#si","Sí"],["#no","No"],["#ajuda_bt","? Ajuda"],["#tanca","Tanca"]]) posa(sel,k);
   $("#llista").placeholder=T("Enllaç o número de la llista de Deezer (ha de ser pública)");
+  $("#solo").textContent=T("Juga a soles i repte diari");
   $("#nom").placeholder=T("Nom del vostre equip");
   [0,1].forEach(n=>{$("#nom"+n).placeholder=T("Nom de l'equip");$("#nom"+n).parentNode.firstChild.textContent=T("Equip {0}",n+1);});
   document.querySelectorAll("#ajuda h2,#ajuda p").forEach((e,i)=>{
@@ -247,7 +250,8 @@ function idioma(l){
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
 }
 const ids=[null,null];
-let sonades=[], t_final=0;
+let sonades=[], t_final=0, t_torn=0;
+const ESPERA=(CONFIG.espera||5)*1000; // segons abans de passar el torn
 const actor=()=>torn;
 const nom=n=>noms[n]||T("Equip {0}",n+1);
 const audio=new Audio();
@@ -269,7 +273,7 @@ function deezer(cami){
 // ---------- Pantalla principal ----------
 async function inici(){
   if(carregant) return;
-  linies=null;pila=[...pistes].sort(()=>Math.random()-.5);
+  clearTimeout(t_torn);linies=null;pila=[...pistes].sort(()=>Math.random()-.5);
   const a=await treu(), b=await treu();
   if(!a||!b){$("#info").textContent=T("No he pogut carregar prou cançons.");$("#config").hidden=false;return;}
   linies=[[a],[b]];sonades=[a,b];errors=[0,0];torn=0;acabat=false;nova();
@@ -292,7 +296,7 @@ async function nova(){
   actual=await treu();
   if(!actual){acabat=true;const [a,b]=linies.map(l=>l.length);
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
-  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";}
+  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";audio.play().catch(()=>{});}
   envia();
 }
 const bo=(l,i)=>(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
@@ -307,12 +311,13 @@ function colloca(i){
   else{errors[torn]++;error={n:torn,i,c:actual};}
   if(l.length>=OBJECTIU){acabat=true;text+=". "+T("Guanya {0}!",nom(torn));}
   envia();
+  if(!acabat) t_torn=setTimeout(()=>{torn=1-torn;nova();},ESPERA);
 }
 function accio(a,i){
   if(a==="sona"&&!colocada&&!acabat) audio.paused?audio.play().catch(()=>$("#info").textContent=T("Prem Escolta en la pantalla principal.")):audio.pause();
   if(a==="colloca") colloca(i);
   if(a==="seguent"&&!carregant){
-    if(acabat) inici(); else if(colocada){torn=1-torn;nova();}
+    if(acabat) inici();
   }
 }
 function envia(){
@@ -333,7 +338,7 @@ function registra(n,v){
 }
 function reinicia(){
   if(carregant) return;
-  audio.pause();linies=null;error=null;mostraFinal({});en_joc=false;
+  clearTimeout(t_torn);audio.pause();linies=null;error=null;mostraFinal({});en_joc=false;
   $("#linies").innerHTML="";$("#confirma").hidden=true;
   $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
   $("#config").hidden=$("#sala").hidden=false;
@@ -404,7 +409,7 @@ function pinta(v){
   $("#info").textContent=SALA?`${v.noms[jo]||T("Equip {0}",jo+1)}. ${v.text}`:v.text;
   $("#agafa").hidden=$("#sona").hidden=!obert;
   if(!SALA&&mobils[v.torn]) $("#agafa").hidden=true; // ja juguen des del mòbil
-  $("#seguent").hidden=!(v.acabat||(meu&&v.colocada));
+  $("#seguent").hidden=!v.acabat;
   $("#seguent").textContent=T(v.acabat?"Torna a jugar":"Passa el torn");
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{

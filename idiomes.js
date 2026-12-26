@@ -24,7 +24,16 @@ const I18N = { es:{}, en:{} };
 ["Enganxa l'enllaç llarg de la llista o el seu número.","Pega el enlace largo de la lista o su número.","Paste the full playlist link or its number."],
 ["Carregant la llista…","Cargando la lista…","Loading playlist…"],["No he pogut obrir la llista: {0}","No se ha podido abrir la lista: {0}","Couldn’t open the playlist: {0}"],
 ["Reconnectant…","Reconectando…","Reconnecting…"],
+["Repte diari","Reto diario","Daily challenge"],
+["Partida lliure","Partida libre","Free play"],
+["Comparteix","Compartir","Share"],
+["Copiat!","¡Copiado!","Copied!"],
+["Joc per equips","Juego por equipos","Team game"],
+["Juga a soles i repte diari","Jugar solo y reto diario","Solo play and daily challenge"],
+["Encerts: {0} · Vides: {1}","Aciertos: {0} · Vidas: {1}","Score: {0} · Lives: {1}"],
+["Rècord: {0}","Récord: {0}","Best: {0}"],
+["Toca una altra vegada per a confirmar","Toca otra vez para confirmar","Tap again to confirm"],
 ["a0","Cómo se juega","How to play"],
-["a1","<b>Tu turno:</b> pulsa «Escuchar», elige dónde va la canción por año y confirma. Después, «Pasar turno».","<b>Your turn:</b> press “Listen”, choose where the song goes by year and confirm. Then “End turn”."],
+["a1","<b>Tu turno:</b> pulsa «Escuchar», elige dónde va la canción por año y confirma. El turno cambia solo.","<b>Your turn:</b> press “Listen”, choose where the song goes by year and confirm. The turn then passes on its own."],
 ["a2","<b>Gana</b> quien llegue antes a {0} cartas.","<b>First to</b> {0} cards wins."]
 ].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
