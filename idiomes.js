@@ -1,7 +1,7 @@
 // Traduccions. La clau és el text en valencià; {0} i {1} són noms o números.
 const I18N = { es:{}, en:{} };
 [
-["Enllaç o número de la llista de Deezer","Enlace o número de la lista de Deezer","Deezer playlist link or number"],
+["Enllaç o número de la llista de Deezer (ha de ser pública)","Enlace o número de la lista de Deezer (debe ser pública)","Deezer playlist link or number (must be public)"],
 ["Equip {0}","Equipo {0}","Team {0}"],["Nom de l'equip","Nombre del equipo","Team name"],["Nom del vostre equip","Nombre de vuestro equipo","Your team name"],
 ["Sense mòbil","Sin móvil","No phone"],["Mòbil connectat ✓","Móvil conectado ✓","Phone connected ✓"],
 ["Comença la partida","Empezar la partida","Start game"],["Inscriu l'equip","Inscribir equipo","Join"],
@@ -24,7 +24,7 @@ const I18N = { es:{}, en:{} };
 ["{0}: {1} de {2} cartes · {3} errades · {4} fitxes","{0}: {1} de {2} cartas · {3} fallos · {4} fichas","{0}: {1} of {2} cards · {3} misses · {4} tokens"],
 ["Connectant…","Conectando…","Connecting…"],["Inscrits: {0}. Espereu que comence la partida.","Inscritos: {0}. Esperad a que empiece.","Joined: {0}. Wait for the game to start."],["Poseu nom al vostre equip.","Poned nombre a vuestro equipo.","Name your team."],
 ["S'ha perdut la connexió. Recarrega la pàgina.","Se ha perdido la conexión. Recarga la página.","Connection lost. Reload the page."],["No s'ha trobat la sala. Torna a escanejar el codi.","No se ha encontrado la sala. Escanea otra vez.","Room not found. Scan the code again."],
-["Posa la teua llista de Deezer (ha de ser pública).","Pon tu lista de Deezer (debe ser pública).","Add your Deezer playlist (it must be public)."],
+["Posa la teua llista o tria'n una d'aquestes","Pon tu lista o elige una de estas","Add your playlist or pick one of these"],
 ["Enganxa l'enllaç llarg de la llista o el seu número.","Pega el enlace largo de la lista o su número.","Paste the full playlist link or its number."],
 ["Carregant la llista…","Cargando la lista…","Loading playlist…"],["No he pogut obrir la llista: {0}","No se ha podido abrir la lista: {0}","Couldn’t open the playlist: {0}"],
 ["a0","Cómo se juega","How to play"],
