@@ -218,6 +218,7 @@ let lang="ca";
 try{lang=localStorage.idioma||CONFIG.idioma||"ca";}catch(e){}
 const T=(k,...a)=>(I18N[lang]?.[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 const cfg=x=>typeof x==="object"?x[lang]??x.ca:x||"";
+const textQR=()=>T("Escaneja per a jugar des del mòbil: {0}","").replace(/:\s*$/,"");
 function idioma(l){
   lang=l;document.documentElement.lang=l;
   const posa=(sel,clau,...a)=>{const e=$(sel);e.textContent=T(clau,...a);};
@@ -229,6 +230,7 @@ function idioma(l){
     if(!e._ca) e._ca=e.innerHTML.replace(/<span id="meta">.*?<\/span>/,"{0}");
     e.innerHTML=(I18N[l]?.["a"+i]??e._ca).replace("{0}",OBJECTIU);
   });
+  if($("#sala p").textContent) $("#sala p").textContent=textQR();
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);$("#peu").textContent=cfg(CONFIG.peu);
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
@@ -354,7 +356,7 @@ function creaSala(){
   const peer=new Peer(PREFIX+codi);
   peer.on("open",()=>{
     const url=location.origin+location.pathname+"?sala="+codi;
-    $("#sala p").textContent=T("Escaneja per a jugar des del mòbil: {0}",url);
+    $("#sala p").textContent=textQR();
     new QRCode($("#qr"),{text:url,width:400,height:400});
   });
   peer.on("connection",c=>c.on("open",()=>{
