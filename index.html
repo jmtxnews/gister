@@ -144,6 +144,21 @@ body.lobby #sala p{margin:0 0 1.5vh}
 body.lobby #qr{padding:1.5vh}
 body.lobby #qr img,body.lobby #qr canvas{width:38vh;height:38vh}
 body.lobby #peu{padding:1.2vh 1vw;font-size:2.4vh;margin:1.5vh 0 0}
+#marc{display:flex!important;align-items:center;gap:1vw}
+#vinil{width:8vh;height:8vh;border-radius:50%;background:radial-gradient(circle,var(--groc) 0 18%,#111 19% 30%,#333 31% 33%,#111 34% 48%,#333 49% 51%,#111 52%);position:relative}
+#vinil::after{content:"";position:absolute;left:47%;top:6%;width:6%;height:20%;background:#fff8;border-radius:4px}
+#vinil.gira{animation:gira 1.8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+body.tv #temps{width:14vw}
+#final{position:fixed;inset:0;z-index:50;background:var(--fons);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;overflow:hidden}
+#final h2{font-size:10vh;margin:0;color:var(--groc)}
+#final p{font-size:4vh;margin:0}
+#final button{font-size:3vh;margin:0}
+#sonades{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh;width:90vw;max-height:36vh;overflow:hidden}
+#sonades div{display:grid;font-size:2vh}
+#sonades img{width:9vh;height:9vh;border-radius:8px}
+#confeti i{position:absolute;top:-4vh;width:1vh;height:2vh;animation:cau 4s linear infinite;pointer-events:none}
+@keyframes cau{to{transform:translateY(108vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -183,7 +198,7 @@ body.lobby #peu{padding:1.2vh 1vw;font-size:2.4vh;margin:1.5vh 0 0}
 </div>
 <div id="inscripcio" hidden><input id="nom" maxlength="20" placeholder="Nom del vostre equip"><button id="inscriu">Inscriu l'equip</button></div>
 <div id="misteri" hidden>
-  <div id="marc">♪</div>
+  <div id="marc"><div id="vinil"></div><progress id="temps" max="30" value="0"></progress></div>
   <div id="agafa">Arrossega’m a la línia del temps</div>
   <button id="sona">Escolta</button><button id="seguent" hidden>Cançó següent</button>
 </div>
@@ -198,6 +213,8 @@ body.lobby #peu{padding:1.2vh 1vw;font-size:2.4vh;margin:1.5vh 0 0}
   <p><b>Guanya</b> qui arriba abans a <span id="meta"></span> cartes.</p>
   <button id="tanca">Tanca</button>
 </div>
+<div id="final" hidden><div id="confeti"></div><h2></h2><p></p><div id="sonades"></div>
+  <button id="altra"></button><button id="nova_llista"></button></div>
 <div id="sala"><p></p><div id="qr"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -229,6 +246,8 @@ function idioma(l){
   $("#subtitol").textContent=cfg(CONFIG.subtitol);$("#peu").textContent=cfg(CONFIG.peu);
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
 }
+const ids=[null,null];
+let sonades=[], t_final=0;
 const actor=()=>torn;
 const nom=n=>noms[n]||T("Equip {0}",n+1);
 const audio=new Audio();
@@ -253,7 +272,7 @@ async function inici(){
   linies=null;pila=[...pistes].sort(()=>Math.random()-.5);
   const a=await treu(), b=await treu();
   if(!a||!b){$("#info").textContent=T("No he pogut carregar prou cançons.");$("#config").hidden=false;return;}
-  linies=[[a],[b]];errors=[0,0];torn=0;acabat=false;nova();
+  linies=[[a],[b]];sonades=[a,b];errors=[0,0];torn=0;acabat=false;nova();
 }
 // Trau la següent cançó amb fragment i any (l'enllaç caduca, per això es demana ara)
 async function treu(){
@@ -273,7 +292,7 @@ async function nova(){
   actual=await treu();
   if(!actual){acabat=true;const [a,b]=linies.map(l=>l.length);
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
-  else{colocada=false;audio.src=actual.so;text="";}
+  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";}
   envia();
 }
 const bo=(l,i)=>(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
@@ -304,7 +323,7 @@ function envia(){
     const quina=n;
     c.send({...estat,jo:n,quina,linies:[linies[quina]],error:error?.n===quina?error:null});
   });
-  if(linies) pinta({...estat,linies,error});
+  if(linies){pinta({...estat,linies,error});mostraFinal(estat);}
 }
 function lobby(){
   [0,1].forEach(n=>$("#estat"+n).textContent=T(mobils[n]?"Mòbil connectat ✓":"Sense mòbil"));
@@ -314,7 +333,7 @@ function registra(n,v){
 }
 function reinicia(){
   if(carregant) return;
-  audio.pause();linies=null;error=null;en_joc=false;
+  audio.pause();linies=null;error=null;mostraFinal({});en_joc=false;
   $("#linies").innerHTML="";$("#confirma").hidden=true;
   $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
   $("#config").hidden=$("#sala").hidden=false;
@@ -343,33 +362,53 @@ function creaSala(){
     new QRCode($("#qr"),{text:url,width:400,height:400});
   });
   peer.on("connection",c=>c.on("open",()=>{
-    const n=mobils.indexOf(null);
-    if(n<0) return c.close();
-    mobils[n]=c;
+    let n=-1;
     c.on("data",d=>{
+      if(d.a==="hola"){
+        n=ids.indexOf(d.id);
+        if(n<0) n=ids.indexOf(null);
+        if(n<0) n=mobils.indexOf(null); // un altre mòbil ocupa un lloc lliure
+        if(n<0) return c.close();
+        ids[n]=d.id;mobils[n]=c;lobby();return envia();
+      }
+      if(n<0||mobils[n]!==c) return;
       if(d.a==="nom") return registra(n,d.nom);
       if(d.a==="mira"){ if(n===actor()) mira(d.i); return; }
       if(linies&&!carregant&&(n===actor()||acabat)) accio(d.a,d.i); // només actua qui té el torn
     });
-    c.on("close",()=>{mobils[n]=null;lobby();});
-    lobby();envia();
+    c.on("close",()=>{if(mobils[n]===c){mobils[n]=null;lobby();if(linies) envia();}});
   }));
 }
-
+function mostraFinal(v){
+  if(!v.acabat){clearTimeout(t_final);t_final=0;$("#final").hidden=true;return;}
+  if(t_final) return;
+  t_final=setTimeout(()=>{
+    const [a,b]=linies.map(l=>l.length);
+    $("#final h2").textContent=a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1));
+    $("#final p").textContent=`${nom(0)}: ${a} · ${nom(1)}: ${b}`;
+    $("#altra").textContent=T("Torna a jugar");$("#nova_llista").textContent=T("Torna a començar");
+    $("#sonades").innerHTML="";
+    sonades.forEach(c=>{
+      const d=document.createElement("div"),img=document.createElement("img"),t=document.createElement("b");
+      img.src=c.portada;img.alt=c.titol;d.title=c.titol+" · "+c.autor;t.textContent=c.any;d.append(img,t);$("#sonades").append(d);
+    });
+    $("#confeti").innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;background:hsl(${Math.random()*360},90%,60%)"></i>`).join("");
+    $("#final").hidden=false;
+  },2500);
+}
 // ---------- Comú ----------
 const fes=(a,i)=>SALA?host.send({a,i}):accio(a,i);
 function pinta(v){
   vista=v;$("#confirma").hidden=true;
-  const qui=v.torn;
-  const meu=!SALA||qui===jo, obert=meu&&!v.colocada&&!v.acabat;
+  const meu=!SALA||v.torn===jo, obert=meu&&!v.colocada&&!v.acabat;
   $("#info").textContent=SALA?`${v.noms[jo]||T("Equip {0}",jo+1)}. ${v.text}`:v.text;
   $("#agafa").hidden=$("#sona").hidden=!obert;
-  if(!SALA&&mobils[qui]) $("#agafa").hidden=true; // ja juguen des del mòbil
-    $("#seguent").hidden=!(v.acabat||(v.colocada&&(!SALA||v.torn===jo)));
+  if(!SALA&&mobils[v.torn]) $("#agafa").hidden=true; // ja juguen des del mòbil
+  $("#seguent").hidden=!(v.acabat||(meu&&v.colocada));
   $("#seguent").textContent=T(v.acabat?"Torna a jugar":"Passa el torn");
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{
-    const n=SALA?v.quina:k, actiu=obert&&n===v.torn;
+    const n=SALA?jo:k, actiu=obert&&n===v.torn;
     const h=document.createElement("h2");h.textContent=T("{0}: {1} de {2} cartes · {3} errades",v.noms[n]||T("Equip {0}",n+1),linia.length,OBJECTIU,v.errors[n]);
     if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
@@ -437,25 +476,46 @@ document.querySelectorAll("#idiomes button").forEach(b=>b.onclick=()=>{
 if(SALA){
   document.body.classList.add("mobil");$("#info").textContent=T("Connectant…");
   $("#agafa").hidden=$("#sona").hidden=true;
-  const peer=new Peer();
-  peer.on("open",()=>{
-    host=peer.connect(PREFIX+SALA,{reliable:true});
-    host.on("open",()=>$("#inscripcio").hidden=false);
-    host.on("data",v=>{
-      jo=v.jo;if(v.lang!==lang) idioma(v.lang);
-      if(v.espera){
-        $("#misteri").hidden=$("#confirma").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";$("#info").textContent=v.noms[jo]?T("Inscrits: {0}. Espereu que comence la partida.",v.noms[jo]):T("Poseu nom al vostre equip.");return;}
-      $("#inscripcio").hidden=true;$("#misteri").hidden=false;pinta(v);
+  let id=Math.random().toString(36).slice(2), peer, espera=0;
+  try{id=localStorage.qa_id||(localStorage.qa_id=id);}catch(e){}
+  // La pantalla del mòbil no s'apaga mentre es juga
+  const desperta=()=>navigator.wakeLock?.request("screen").catch(()=>{});
+  const torna=()=>{
+    $("#info").textContent=T("Reconnectant…");
+    if(!espera) espera=setTimeout(()=>{espera=0;connecta();},2000);
+  };
+  function connecta(){
+    peer?.destroy();
+    const p=peer=new Peer();
+    p.on("open",()=>{
+      const c=host=p.connect(PREFIX+SALA,{reliable:true});
+      c.on("open",()=>{c.send({a:"hola",id});desperta();});
+      c.on("data",v=>{
+        jo=v.jo;if(v.lang!==lang) idioma(v.lang);
+        if(v.espera){
+          $("#misteri").hidden=$("#confirma").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";
+          $("#info").textContent=v.noms[jo]?T("Inscrits: {0}. Espereu que comence la partida.",v.noms[jo]):T("Poseu nom al vostre equip.");return;}
+        $("#inscripcio").hidden=true;$("#misteri").hidden=false;pinta(v);
+      });
+      c.on("close",()=>{if(p===peer) torna();});
     });
-    $("#inscriu").onclick=()=>host.send({a:"nom",nom:$("#nom").value});
-    host.on("close",()=>$("#info").textContent=T("S'ha perdut la connexió. Recarrega la pàgina."));
+    p.on("error",()=>{if(p===peer) torna();});
+  }
+  $("#inscriu").onclick=()=>host?.send({a:"nom",nom:$("#nom").value});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible") return;
+    desperta();if(!host?.open) connecta();
   });
-  peer.on("error",()=>$("#info").textContent=T("No s'ha trobat la sala. Torna a escanejar el codi."));
+  connecta();
 }
 if(!SALA){
   $("#info").textContent=T("Posa la teua llista o tria'n una d'aquestes");
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
   creaSala();
+  $("#altra").onclick=()=>accio("seguent");
+  $("#nova_llista").onclick=reinicia;
+  audio.ontimeupdate=()=>$("#temps").value=audio.currentTime;
+  audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
   let segur;
   const bot=$("#reinicia");
   bot.onclick=()=>{

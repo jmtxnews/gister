@@ -23,6 +23,7 @@ const I18N = { es:{}, en:{} };
 ["Posa la teua llista o tria'n una d'aquestes","Pon tu lista o elige una de estas","Add your playlist or pick one of these"],
 ["Enganxa l'enllaç llarg de la llista o el seu número.","Pega el enlace largo de la lista o su número.","Paste the full playlist link or its number."],
 ["Carregant la llista…","Cargando la lista…","Loading playlist…"],["No he pogut obrir la llista: {0}","No se ha podido abrir la lista: {0}","Couldn’t open the playlist: {0}"],
+["Reconnectant…","Reconectando…","Reconnecting…"],
 ["a0","Cómo se juega","How to play"],
 ["a1","<b>Tu turno:</b> pulsa «Escuchar», elige dónde va la canción por año y confirma. Después, «Pasar turno».","<b>Your turn:</b> press “Listen”, choose where the song goes by year and confirm. Then “End turn”."],
 ["a2","<b>Gana</b> quien llegue antes a {0} cartas.","<b>First to</b> {0} cards wins."]
