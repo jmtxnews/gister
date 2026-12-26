@@ -16,6 +16,8 @@ const CONFIG = {
   fonts: { titols: "Bungee", text: "Nunito" },   // noms de Google Fonts
   llistes: [                 // suggeriments: nom i número de llista pública
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
+    { nom: "Hitster", id: "12204287271" },
+    { nom: "Hitster Rock", id: "14942764043" },
   ],
   llista: "",                // llista de Deezer per defecte
   objectiu: 10,              // cartes per a guanyar
