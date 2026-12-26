@@ -1,0 +1,18 @@
+// PERSONALITZACIÓ: canvia estos valors i recarrega la pàgina
+const CONFIG = {
+  titol: "Quin any sona?",
+  logo: "logo.svg",          // "" per a no mostrar-ne
+  favicon: "favicon.svg",
+  colors: {
+    fons: "#1d1b4c",         // fons de la pàgina
+    clar: "#ffffff",         // text, targetes i botons
+    fosc: "#1d1b4c",         // text de les targetes i botons
+    accent: "#ffd23f",       // torn actiu i zona d'arrossegar
+    destacat: "#ff4f8b"      // caixa de la cançó
+  },
+  fonts: { titols: "Bungee", text: "Nunito" },   // noms de Google Fonts
+  llista: "",                // llista de Deezer per defecte
+  objectiu: 10,              // cartes per a guanyar
+  anys: { "Take On Me": 1984 },          // correccions: "Títol": any
+  videos: { "Take On Me": "djV11Xbc914" } // "Títol": "id de YouTube"
+};
