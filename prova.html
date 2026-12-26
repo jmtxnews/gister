@@ -3,6 +3,7 @@
 <title>Prova d'anys</title>
 <body style="font-family:system-ui;padding:16px">
 <input id="t" value="I Got You Babe"> <input id="a" value="Sonny & Cher"> <button id="b">Comprova</button>
+<pre id="joc" style="white-space:pre-wrap"></pre>
 <pre id="p" style="white-space:pre-wrap"></pre>
 <script src="anys.js"></script>
 <script>
@@ -23,4 +24,17 @@ document.querySelector("#b").onclick=async()=>{
     diu("\nAny que triaria el joc (si Deezer diu 2015): "+await anyOriginal(titol,autor,2015));
   }
 };
+</script>
+<script>
+// Comprova què hi ha publicat i què ha anat fent el joc
+(async()=>{
+  const j=document.querySelector("#joc"), escriu=x=>j.textContent+=x+"\n";
+  for(const f of ["index.html","solo.html"]){
+    try{const t=await (await fetch(f,{cache:"no-store"})).text();
+      escriu(`${f} publicat busca l'any original: ${t.includes("await anyOriginal")?"sí":"NO"}`);}
+    catch(e){escriu(f+": no s'ha pogut llegir");}
+  }
+  let l=[];try{l=JSON.parse(localStorage.anylog||"[]");}catch(e){}
+  escriu("\nÚltimes cerques del joc:\n"+(l.join("\n")||"cap"));
+})();
 </script>
