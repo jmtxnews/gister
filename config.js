@@ -1,7 +1,8 @@
 // PERSONALITZACIÓ: canvia estos valors i recarrega la pàgina
 const CONFIG = {
   titol: "Quin any sona?",
-  subtitol: "Escolteu, penseu i ordeneu les cançons",
+  idioma: "ca",              // idioma inicial: ca, es o en
+  subtitol: { ca: "Escolteu, penseu i ordeneu les cançons", es: "Escuchad, pensad y ordenad las canciones", en: "Listen, think and sort the songs" },
   peu: "Text del peu de pàgina",
   logo: "logo.svg",          // "" per a no mostrar-ne
   favicon: "favicon.svg",
@@ -15,8 +16,6 @@ const CONFIG = {
   fonts: { titols: "Bungee", text: "Nunito" },   // noms de Google Fonts
   llistes: [                 // suggeriments: nom i número de llista pública
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
-     { nom: "Hitster", id: "12204287271" },
-     { nom: "Hitster Rock", id: "14942764043" },
   ],
   llista: "",                // llista de Deezer per defecte
   objectiu: 10,              // cartes per a guanyar
