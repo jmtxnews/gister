@@ -23,6 +23,6 @@ const CONFIG = {
   ],
   llista: "",                // llista de Deezer per defecte
   objectiu: 10,              // cartes per a guanyar
-  anys: { "Take On Me": 1984 },          // correccions: "Títol": any
+  anys: { "Take On Me": 1984, "Waka Waka": 2010},          // correccions: "Títol": any
   videos: { "Take On Me": "djV11Xbc914" } // "Títol": "id de YouTube"
 };
