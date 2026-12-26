@@ -110,6 +110,8 @@ body.tv .equip{margin:.5vh 0}
 #confirma span{display:block}
 #confirma button{background:var(--groc)}
 body.mobil #reinicia,body.mobil #suggerides{display:none}
+.triat{flex:0 0 48px;min-height:48px;display:grid;place-items:center;border:3px solid var(--groc);border-radius:10px;font-weight:700;font-size:1.6rem}
+body.tv .triat{flex:0 0 3vw;height:min(7.6vw,21vh)}
 </style>
 </head>
 <body>
@@ -148,7 +150,7 @@ body.mobil #reinicia,body.mobil #suggerides{display:none}
 <div id="misteri" hidden>
   <div id="marc">♪</div>
   <div id="agafa">Arrossega’m a la línia del temps</div>
-  <button id="sona">Escolta</button><button id="seguent" hidden>Cançó següent</button>
+  <button id="sona">Escolta</button><button id="passa" hidden>No robem</button><button id="extra" hidden>Títol i autor encertats: +1 fitxa</button><button id="seguent" hidden>Cançó següent</button>
 </div>
 <div id="linies"></div>
 <button id="veu_qr" hidden>Codi per als mòbils</button>
@@ -163,7 +165,8 @@ const $=s=>document.querySelector(s);
 const SALA=new URLSearchParams(location.search).get("sala"), PREFIX="quinany-";
 let pila,pistes,actual,carregant=false,linies,torn,colocada,acabat,text="",jo=null,host=null,vista=null;
 const mobils=[null,null];
-let noms=["",""], en_joc=false, error=null, errors=[0,0];
+let noms=["",""], en_joc=false, error=null, errors=[0,0], fitxes=[2,2], pendent=null, extra=false;
+const actor=()=>pendent===null?torn:1-torn; // qui ha de moure
 const nom=n=>noms[n]||`Equip ${n+1}`;
 const audio=new Audio();
 let n_js=0;
@@ -187,7 +190,7 @@ async function inici(){
   linies=null;pila=[...pistes].sort(()=>Math.random()-.5);
   const a=await treu(), b=await treu();
   if(!a||!b){$("#info").textContent="No he pogut carregar prou cançons.";$("#config").hidden=false;return;}
-  linies=[[a],[b]];errors=[0,0];torn=0;acabat=false;nova();
+  linies=[[a],[b]];errors=[0,0];fitxes=[2,2];torn=0;acabat=false;nova();
 }
 // Trau la següent cançó amb fragment i any (l'enllaç caduca, per això es demana ara)
 async function treu(){
@@ -203,35 +206,52 @@ async function treu(){
   carregant=false;return c;
 }
 async function nova(){
-  error=null;colocada=true;text="Carregant la cançó…";audio.pause();envia();
+  error=null;pendent=null;extra=false;colocada=true;text="Carregant la cançó…";audio.pause();envia();
   actual=await treu();
   if(!actual){acabat=true;const [a,b]=linies.map(l=>l.length);
     text="No queden cançons. "+(a===b?"Empat!":`Guanya ${nom(a>b?0:1)}.`);}
   else{colocada=false;audio.src=actual.so;text="";}
   envia();
 }
+const bo=(l,i)=>(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
 function colloca(i){
   if(colocada||acabat||carregant) return;
-  const l=linies[torn];
-  if(!Number.isInteger(i)||i<0||i>l.length) return;
-  colocada=true;audio.pause();
-  const be=(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
-  text=`${be?"Correcte!":"No és ahí."} ${actual.titol}, ${actual.autor} (${actual.any})`;
+  if(!Number.isInteger(i)||i<0||i>linies[torn].length||i===pendent) return;
+  if(pendent!==null) return resol(pendent,i);
+  if(!fitxes[1-torn]) return resol(i,null);
+  pendent=i;text=`${nom(1-torn)}, voleu robar-la?`;envia();
+}
+// i: on l'ha posada l'equip en torn; j: on diu l'equip que roba (o null)
+function resol(i,j){
+  const l=linies[torn], altre=1-torn, be=bo(l,i), robada=!be&&j!==null&&bo(l,j);
+  pendent=null;colocada=true;audio.pause();
+  if(j!==null) fitxes[altre]--;
+  text=`${be?"Correcte!":robada?`Robada per ${nom(altre)}!`:"No és ahí."} ${actual.titol}, ${actual.autor} (${actual.any})`;
   if(be) l.splice(i,0,actual);
   else{errors[torn]++;error={n:torn,i,c:actual};}
-  if(l.length>=OBJECTIU){acabat=true;text+=`. Guanya ${nom(torn)}!`;}
+  if(robada){linies[altre].push(actual);linies[altre].sort((a,b)=>a.any-b.any);}
+  const g=[torn,altre].find(n=>linies[n].length>=OBJECTIU);
+  if(g!==undefined){acabat=true;text+=`. Guanya ${nom(g)}!`;}
   envia();
 }
 function accio(a,i){
   if(a==="sona"&&!colocada&&!acabat) audio.paused?audio.play().catch(()=>$("#info").textContent="Prem Escolta en la pantalla principal."):audio.pause();
   if(a==="colloca") colloca(i);
+  if(a==="passa"&&pendent!==null) resol(pendent,null);
+  if(a==="extra"&&colocada&&actual&&!acabat&&!extra&&!carregant){extra=true;fitxes[torn]=Math.min(5,fitxes[torn]+1);envia();}
   if(a==="seguent"&&!carregant){
     if(acabat) inici(); else if(colocada){torn=1-torn;nova();}
   }
 }
 function envia(){
-  mobils.forEach((c,n)=>c?.send(linies?{jo:n,noms,linies:[linies[n]],error:error?.n===n?error:null,errors,torn,colocada,acabat,text}:{jo:n,noms,espera:true}));
-  if(linies) pinta({noms,error,errors,linies,torn,colocada,acabat,text});
+  const estat={noms,errors,fitxes,pendent,extra,torn,colocada,acabat,text};
+  mobils.forEach((c,n)=>{
+    if(!c) return;
+    if(!linies) return c.send({jo:n,noms,espera:true});
+    const quina=pendent!==null&&n!==torn?torn:n; // per a robar cal veure la línia rival
+    c.send({...estat,jo:n,quina,linies:[linies[quina]],error:error?.n===quina?error:null});
+  });
+  if(linies) pinta({...estat,linies,error});
 }
 function lobby(){
   [0,1].forEach(n=>$("#estat"+n).textContent=mobils[n]?"Mòbil connectat ✓":"Sense mòbil");
@@ -241,7 +261,7 @@ function registra(n,v){
 }
 function reinicia(){
   if(carregant) return;
-  audio.pause();linies=null;error=null;en_joc=false;
+  audio.pause();linies=null;error=null;pendent=null;en_joc=false;
   $("#linies").innerHTML="";$("#confirma").hidden=true;
   $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
   $("#config").hidden=$("#sala").hidden=false;
@@ -275,8 +295,8 @@ function creaSala(){
     mobils[n]=c;
     c.on("data",d=>{
       if(d.a==="nom") return registra(n,d.nom);
-      if(d.a==="mira"){ if(n===torn) mira(d.i); return; }
-      if(linies&&!carregant&&(n===torn||acabat)) accio(d.a,d.i); // només actua qui té el torn
+      if(d.a==="mira"){ if(n===actor()) mira(d.i); return; }
+      if(linies&&!carregant&&(acabat||(d.a==="extra"?n!==torn:n===actor()))) accio(d.a,d.i); // només actua qui té el torn
     });
     c.on("close",()=>{mobils[n]=null;lobby();});
     lobby();envia();
@@ -287,21 +307,28 @@ function creaSala(){
 const fes=(a,i)=>SALA?host.send({a,i}):accio(a,i);
 function pinta(v){
   vista=v;$("#confirma").hidden=true;
-  const meu=!SALA||v.torn===jo, obert=meu&&!v.colocada&&!v.acabat;
+  const qui=v.pendent===null?v.torn:1-v.torn;
+  const meu=!SALA||qui===jo, obert=meu&&!v.colocada&&!v.acabat;
   $("#info").textContent=SALA?`${v.noms[jo]||"Equip "+(jo+1)}. ${v.text}`:v.text;
   $("#agafa").hidden=$("#sona").hidden=!obert;
-  if(!SALA&&mobils[v.torn]) $("#agafa").hidden=true; // ja juguen des del mòbil
-  $("#seguent").hidden=!(v.acabat||(meu&&v.colocada));
+  if(!SALA&&mobils[qui]) $("#agafa").hidden=true; // ja juguen des del mòbil
+  $("#passa").hidden=!(obert&&v.pendent!==null);
+  $("#seguent").hidden=!(v.acabat||(v.colocada&&(!SALA||v.torn===jo)));
+  // el títol i l'autor els valida l'equip contrari
+  $("#extra").hidden=!(v.colocada&&!v.acabat&&!v.extra&&!v.text.startsWith("Carregant")&&(!SALA||v.torn!==jo));
   $("#seguent").textContent=v.acabat?"Torna a jugar":"Passa el torn";
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{
-    const n=SALA?jo:k, actiu=obert&&n===v.torn;
-    const h=document.createElement("h2");h.textContent=`${v.noms[n]||"Equip "+(n+1)}: ${linia.length} de ${OBJECTIU} cartes · ${v.errors[n]} errades`;
+    const n=SALA?v.quina:k, actiu=obert&&n===v.torn;
+    const h=document.createElement("h2");h.textContent=`${v.noms[n]||"Equip "+(n+1)}: ${linia.length} de ${OBJECTIU} cartes · ${v.errors[n]} errades · ${v.fitxes[n]} fitxes`;
     if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
     const sec=document.createElement("section");sec.className="equip"+(n===v.torn?" torn":"");
     sec.append(h,p,l);cont.append(sec);
     const forat=i=>{
+      if(v.pendent===i&&n===v.torn){
+        const m=document.createElement("div");m.className="triat";m.textContent="?";l.append(m);return;
+      }
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=SALA?"Col·loca ací":"+";
       b.onclick=()=>demana(i);l.append(b);
@@ -331,6 +358,8 @@ function pinta(v){
 }
 $("#sona").onclick=()=>fes("sona");
 $("#seguent").onclick=()=>fes("seguent");
+$("#passa").onclick=()=>fes("passa");
+$("#extra").onclick=()=>fes("extra");
 // Arrossegar (ratolí i dit)
 $("#agafa").onpointerdown=e=>{
   const f=e.target.cloneNode(true);f.className="fantasma";f.id="agafa";document.body.append(f);
