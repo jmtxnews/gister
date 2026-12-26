@@ -6,7 +6,7 @@
 <title>Quin any sona?</title>
 <link rel="icon" id="favicon">
 <script src="config.js"></script>
-<script src="idiomes.js"></script><script src="anys.js"></script>
+<script src="idiomes.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
 <style>
 :root{--fons:#1d1b4c;--paper:#fff;--tinta:#1d1b4c;--groc:#ffd23f;--rosa:#ff4f8b;--verd:#3ddc97}
 *{box-sizing:border-box}
@@ -285,7 +285,7 @@ async function treu(){
     try{
       const t=await deezer("track/"+pila.pop());
       const titol=t.title.replace(/\s*[([].*?[)\]]|\s+-\s+.*remaster.*$/gi,"").trim();
-      const any=ANYS[titol]||await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date));
+      const any=ANYS[titol]||(t.id in ANYS_PISTA?ANYS_PISTA[t.id]:await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date)));
       if(t.preview&&any) c={titol,any,autor:t.artist.name,portada:t.album.cover_medium,so:t.preview,video:VIDEOS[titol]};
     }catch(e){errades++;}
   }

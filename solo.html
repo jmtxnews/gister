@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quin any sona?</title>
 <link rel="icon" href="favicon.svg">
-<script src="config.js"></script><script src="idiomes.js"></script><script src="anys.js"></script>
+<script src="config.js"></script><script src="idiomes.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
 <style>
 body{margin:0 auto;max-width:460px;padding:16px;text-align:center;font-family:system-ui,sans-serif;background:var(--fons);color:var(--clar)}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;margin:6px;background:var(--clar);color:var(--fosc)}
@@ -57,7 +57,7 @@ async function carta(){
   while(p.i<p.ids.length){
     const t=await deezer("track/"+p.ids[p.i]);p.i++;
     const titol=t.title.replace(/\s*[([].*?[)\]]|\s+-\s+.*remaster.*$/gi,"").trim();
-    const any=C.anys?.[titol]||await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date));
+    const any=C.anys?.[titol]||(t.id in ANYS_PISTA?ANYS_PISTA[t.id]:await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date)));
     if(t.preview&&any) return {titol,any,autor:t.artist.name,portada:t.album.cover_small,so:t.preview};
   }
   return null;
@@ -66,7 +66,7 @@ const final=()=>p.marques.filter(m=>!m).length>=3||p.marques.length>=MAX;
 async function comenca(esDiari){
   if(ocupat) return;ocupat=true;diari=esDiari;$("#menu").hidden=true;$("#info").textContent=T("Carregant la llista…");
   try{
-    p=diari&&llig("repte");
+    p=diari&&llig("repte2");
     if(!p||p.dia!==dia()){
       const ids=(await deezer(`playlist/${LLISTA}/tracks?limit=500`)).data.map(t=>t.id).sort((a,b)=>a-b);
       p={dia:dia(),ids:barreja(ids,diari?dia():String(Math.random())),i:0,linia:[],marques:[]};
@@ -85,7 +85,7 @@ async function seguent(){
   guarda();pinta();
   if(actual){audio.src=actual.so;audio.play().catch(()=>{});}
 }
-function guarda(){if(diari) desa("repte",{...p,i:actual?p.pendent:p.i});}
+function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
 function pinta(text){
   const punts=p.marques.filter(Boolean).length, vides=Math.max(0,3-p.marques.filter(m=>!m).length);
   $("#info").textContent=(text?text+" · ":"")+T("Encerts: {0} · Vides: {1}",punts,"❤".repeat(vides)||"0");
@@ -116,7 +116,7 @@ function colloca(i){
   const c=actual,l=p.linia, be=(i===0||l[i-1].any<=c.any)&&(i===l.length||c.any<=l[i].any);
   audio.pause();p.marques.push(be?1:0);
   if(be) l.splice(i,0,c);
-  if(diari) desa("repte",p);
+  if(diari) desa("repte2",p);
   pinta(`${T(be?"Correcte!":"No és ahí.")} ${c.titol} (${c.any})`);
   setTimeout(()=>seguent().catch(()=>{$("#info").textContent=T("No he pogut obrir la llista: {0}","Deezer");$("#menu").hidden=false;}),3000);
 }
