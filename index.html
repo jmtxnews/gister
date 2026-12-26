@@ -69,11 +69,33 @@ body.mobil .carta b{background:none;font-size:1.4rem}
 body.mobil .carta span{background:none;text-align:left;padding:0}
 body.mobil .forat{flex:0 0 48px;height:48px;width:100%}
 body.mobil button:not(.forat){font-size:1.1rem;padding:12px 24px}
+header{display:flex;align-items:center;justify-content:center;gap:16px}
+#subtitol{margin:0}
+#peu{display:none}
+body.mobil header{display:none}
+body.tv h1{line-height:1.1}
+/* Pantalla de creació (tele) */
+body.tv.lobby{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"cap cap" "info info" "config sala" "peu peu";column-gap:4vw;height:100vh;padding:4vh 6vw}
+body.lobby header{grid-area:cap;justify-content:flex-start;gap:8vw;border-bottom:3px solid var(--paper);padding-bottom:3vh;text-align:left}
+body.tv.lobby #logo{height:20vh}
+body.tv.lobby h1{font-size:10vh}
+body.lobby #subtitol{font-size:4vh}
+body.lobby #info{grid-area:info;text-align:left}
+body.lobby #config{grid-area:config;text-align:left;align-self:center;font-size:3.2vh}
+body.lobby #llista{width:100%}
+body.lobby #equips{flex-direction:column;margin:2vh 0}
+body.lobby #equips label{display:flex;align-items:center;gap:1.5vw;padding:1.5vh 1vw}
+body.lobby #sala{grid-area:sala;align-self:center;justify-self:center}
+body.lobby #sala p{max-width:30vw;overflow-wrap:anywhere;font-size:2vh}
+body.lobby #qr{padding:2vh}
+body.lobby #qr img,body.lobby #qr canvas{width:34vh;height:34vh}
+body.lobby #peu{display:block;grid-area:peu;border:2px solid var(--paper);border-radius:8px;padding:1.5vh 1vw;text-align:left}
+body.lobby #linies,body.lobby #inscripcio{display:none}
 </style>
 </head>
 <body>
-<img id="logo" alt="" hidden>
-<h1></h1>
+<header><img id="logo" alt="" hidden><div><h1></h1><p id="subtitol"></p></div></header>
+<footer id="peu"></footer>
 <script>
 // Aplica el tema de config.js
 (()=>{
@@ -87,6 +109,8 @@ body.mobil button:not(.forat){font-size:1.1rem;padding:12px 24px}
     arrel.setProperty("--font-"+k,`"${C.fonts[k]}"`);
   }
   document.title=document.querySelector("h1").textContent=C.titol;
+  document.querySelector("#subtitol").textContent=C.subtitol||"";
+  document.querySelector("#peu").textContent=C.peu||"";
   document.querySelector("#favicon").href=C.favicon;
   if(C.logo){const i=document.querySelector("#logo");i.src=C.logo;i.hidden=false;}
 })();
@@ -203,7 +227,7 @@ function creaSala(){
   peer.on("open",()=>{
     const url=location.origin+location.pathname+"?sala="+codi;
     $("#sala p").textContent="Escaneja per a jugar des del mòbil: "+url;
-    new QRCode($("#qr"),{text:url,width:140,height:140});
+    new QRCode($("#qr"),{text:url,width:400,height:400});
   });
   peer.on("connection",c=>c.on("open",()=>{
     const n=mobils.indexOf(null);
@@ -280,6 +304,7 @@ $("#agafa").onpointerdown=e=>{
 };
 
 document.body.classList.add(SALA?"mobil":"tv");
+if(!SALA) document.body.classList.add("lobby");
 if(SALA){
   document.body.classList.add("mobil");$("#info").textContent="Connectant…";
   $("#agafa").hidden=$("#sona").hidden=true;
@@ -313,9 +338,9 @@ if(!SALA){
     try{
       pistes=(await deezer(`playlist/${id}/tracks?limit=500`)).data.map(t=>t.id);
       try{localStorage.llista=id;}catch(e){}
-      $("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=false;
+      document.body.classList.remove("lobby");$("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=false;
       await inici();
-      if(!linies){$("#misteri").hidden=true;$("#sala").hidden=false;en_joc=false;}
+      if(!linies){document.body.classList.add("lobby");$("#misteri").hidden=true;$("#sala").hidden=false;en_joc=false;}
     }catch(e){en_joc=false;$("#info").textContent="No he pogut obrir la llista: "+e.message;}
   };
 }

@@ -1,6 +1,8 @@
 // PERSONALITZACIÓ: canvia estos valors i recarrega la pàgina
 const CONFIG = {
   titol: "Quin any sona?",
+  subtitol: "Escolteu, penseu i ordeneu les cançons",
+  peu: "Text del peu de pàgina",
   logo: "logo.svg",          // "" per a no mostrar-ne
   favicon: "favicon.svg",
   colors: {
