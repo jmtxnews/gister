@@ -296,7 +296,7 @@ async function nova(){
   actual=await treu();
   if(!actual){acabat=true;const [a,b]=linies.map(l=>l.length);
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
-  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";audio.play().catch(()=>{});}
+  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";}
   envia();
 }
 const bo=(l,i)=>(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
