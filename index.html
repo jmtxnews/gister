@@ -127,6 +127,27 @@ body.mobil #ajuda{display:block;position:fixed;inset:0;z-index:40;overflow:auto;
 #idiomes svg{width:4.5vh;min-width:28px}
 #idiomes{align-items:flex-start}
 #idiomes svg{height:3vh;min-height:19px}
+/* Pantalla inicial: tot en una pantalla de tele, sense scroll */
+body.tv.lobby{height:100vh;overflow:hidden;padding:3vh 5vw;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:1.6fr 1fr}
+body.tv.lobby #logo{height:14vh}
+body.tv.lobby h1{font-size:8vh}
+body.lobby header{padding-bottom:2vh;gap:4vw}
+body.lobby #subtitol{font-size:3.5vh}
+body.lobby #info{margin:1.5vh 0;font-size:3vh;min-height:0}
+body.lobby #config{align-self:stretch;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;font-size:3vh}
+body.lobby #config p{margin:0}
+body.lobby #suggerides{flex-wrap:nowrap;gap:1.2vw}
+body.lobby .llista{margin:0;padding:.8vh;font-size:2.2vh}
+body.lobby .llista img{width:13vh;height:13vh}
+body.lobby input{font-size:3vh;padding:1.2vh 1vw}
+body.lobby #equips{flex-direction:row;flex-wrap:nowrap;margin:0;gap:1.5vw}
+body.lobby #equips label{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:.8vh;padding:1.2vh 1vw}
+body.lobby #equips small{font-size:2.2vh}
+body.lobby #comenca{align-self:flex-start;margin:0;font-size:3.6vh;padding:1.8vh 3vw}
+body.lobby #sala p{margin:0 0 1.5vh}
+body.lobby #qr{padding:1.5vh}
+body.lobby #qr img,body.lobby #qr canvas{width:38vh;height:38vh}
+body.lobby #peu{padding:1.2vh 1vw;font-size:2.4vh;margin:1.5vh 0 0}
 </style>
 </head>
 <body>
