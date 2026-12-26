@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quin any sona?</title>
 <link rel="icon" href="favicon.svg">
-<script src="config.js"></script><script src="idiomes.js"></script>
+<script src="config.js"></script><script src="idiomes.js"></script><script src="anys.js"></script>
 <style>
 body{margin:0 auto;max-width:460px;padding:16px;text-align:center;font-family:system-ui,sans-serif;background:var(--fons);color:var(--clar)}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;margin:6px;background:var(--clar);color:var(--fosc)}
@@ -57,7 +57,7 @@ async function carta(){
   while(p.i<p.ids.length){
     const t=await deezer("track/"+p.ids[p.i]);p.i++;
     const titol=t.title.replace(/\s*[([].*?[)\]]|\s+-\s+.*remaster.*$/gi,"").trim();
-    const any=C.anys?.[titol]||parseInt(t.release_date||t.album?.release_date);
+    const any=C.anys?.[titol]||await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date));
     if(t.preview&&any) return {titol,any,autor:t.artist.name,portada:t.album.cover_small,so:t.preview};
   }
   return null;
