@@ -91,6 +91,17 @@ body.lobby #qr{padding:2vh}
 body.lobby #qr img,body.lobby #qr canvas{width:34vh;height:34vh}
 body.lobby #peu{display:block;grid-area:peu;border:2px solid var(--paper);border-radius:8px;padding:1.5vh 1vw;text-align:left}
 body.lobby #linies,body.lobby #inscripcio{display:none}
+/* Partida: torn i errades */
+.equip{border:4px solid transparent;border-radius:16px;padding:4px 8px;opacity:.5}
+.equip.torn{opacity:1;border-color:var(--groc);background:color-mix(in srgb,var(--groc) 14%,transparent);box-shadow:0 0 24px var(--groc)}
+.carta.mal{outline:5px solid #ff2d2d;box-shadow:0 0 20px #ff2d2d;animation:tremola .5s 2}
+.carta.mal b{background:#d00000;color:#fff}
+body.mobil .carta.mal{background:#d00000;color:#fff}
+@keyframes tremola{25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+body.tv:not(.lobby) header{align-self:stretch;justify-content:flex-start;text-align:left}
+body.tv:not(.lobby) #subtitol{display:none}
+body.tv #info{min-height:4vh}
+body.tv .equip{margin:.5vh 0}
 </style>
 </head>
 <body>
@@ -141,7 +152,7 @@ const $=s=>document.querySelector(s);
 const SALA=new URLSearchParams(location.search).get("sala"), PREFIX="quinany-";
 let pila,pistes,actual,carregant=false,linies,torn,colocada,acabat,text="",jo=null,host=null,vista=null;
 const mobils=[null,null];
-let noms=["",""], en_joc=false;
+let noms=["",""], en_joc=false, error=null, errors=[0,0];
 const nom=n=>noms[n]||`Equip ${n+1}`;
 const audio=new Audio();
 let n_js=0;
@@ -165,7 +176,7 @@ async function inici(){
   linies=null;pila=[...pistes].sort(()=>Math.random()-.5);
   const a=await treu(), b=await treu();
   if(!a||!b){$("#info").textContent="No he pogut carregar prou cançons.";$("#config").hidden=false;return;}
-  linies=[[a],[b]];torn=0;acabat=false;nova();
+  linies=[[a],[b]];errors=[0,0];torn=0;acabat=false;nova();
 }
 // Trau la següent cançó amb fragment i any (l'enllaç caduca, per això es demana ara)
 async function treu(){
@@ -181,11 +192,11 @@ async function treu(){
   carregant=false;return c;
 }
 async function nova(){
-  colocada=true;text="Carregant la cançó…";audio.pause();envia();
+  error=null;colocada=true;text="Carregant la cançó…";audio.pause();envia();
   actual=await treu();
   if(!actual){acabat=true;const [a,b]=linies.map(l=>l.length);
     text="No queden cançons. "+(a===b?"Empat!":`Guanya ${nom(a>b?0:1)}.`);}
-  else{colocada=false;audio.src=actual.so;text=`Torn de ${nom(torn)}`;}
+  else{colocada=false;audio.src=actual.so;text="";}
   envia();
 }
 function colloca(i){
@@ -196,6 +207,7 @@ function colloca(i){
   const be=(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
   text=`${be?"Correcte!":"No és ahí."} ${actual.titol}, ${actual.autor} (${actual.any})`;
   if(be) l.splice(i,0,actual);
+  else{errors[torn]++;error={n:torn,i,c:actual};}
   if(l.length>=OBJECTIU){acabat=true;text+=`. Guanya ${nom(torn)}!`;}
   envia();
 }
@@ -207,8 +219,8 @@ function accio(a,i){
   }
 }
 function envia(){
-  mobils.forEach((c,n)=>c?.send(linies?{jo:n,noms,linies:[linies[n]],torn,colocada,acabat,text}:{jo:n,noms,espera:true}));
-  if(linies) pinta({noms,linies,torn,colocada,acabat,text});
+  mobils.forEach((c,n)=>c?.send(linies?{jo:n,noms,linies:[linies[n]],error:error?.n===n?error:null,errors,torn,colocada,acabat,text}:{jo:n,noms,espera:true}));
+  if(linies) pinta({noms,error,errors,linies,torn,colocada,acabat,text});
 }
 function lobby(){
   [0,1].forEach(n=>$("#estat"+n).textContent=mobils[n]?"Mòbil connectat ✓":"Sense mòbil");
@@ -256,10 +268,11 @@ function pinta(v){
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{
     const n=SALA?jo:k, actiu=obert&&n===v.torn;
-    const h=document.createElement("h2");h.textContent=`${v.noms[n]||"Equip "+(n+1)}: ${linia.length} de ${OBJECTIU} cartes`;
+    const h=document.createElement("h2");h.textContent=`${v.noms[n]||"Equip "+(n+1)}: ${linia.length} de ${OBJECTIU} cartes · ${v.errors[n]} errades`;
     if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
-    cont.append(h,p,l);
+    const sec=document.createElement("section");sec.className="equip"+(n===v.torn?" torn":"");
+    sec.append(h,p,l);cont.append(sec);
     const forat=i=>{
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=SALA?"Col·loca ací":"+";
@@ -280,6 +293,12 @@ function pinta(v){
       l.append(d);
     });
     forat(linia.length);
+    if(v.error&&v.error.n===n){ // la cançó fallada, on l'havien posada
+      const x=document.createElement("div");x.className="carta mal";
+      x.style.backgroundImage=`url("${v.error.c.portada}")`;
+      x.innerHTML=`<b>✗ ${+v.error.c.any}</b><span></span>`;x.lastChild.textContent=v.error.c.titol;
+      l.insertBefore(x,l.children[v.error.i]||null);
+    }
   });
 }
 $("#sona").onclick=()=>fes("sona");
