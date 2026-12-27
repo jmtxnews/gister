@@ -160,6 +160,27 @@ body.tv #temps{width:14vw}
 #confeti i{position:absolute;top:-4vh;width:1vh;height:2vh;animation:cau 4s linear infinite;pointer-events:none}
 @keyframes cau{to{transform:translateY(108vh) rotate(720deg)}}
 #solo{color:var(--groc);font-weight:700}
+/* Redisseny: colors d'equip, vinil central i targetes grans */
+.equip,.equip.torn{opacity:1;border:3px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:none;background:none}
+.equip.torn{border:6px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 30px var(--c)}
+.equip h2,.equip h2.torn{color:var(--c)}
+.equip progress{accent-color:var(--c)}
+#equips label:nth-child(1){border:3px solid #2ed3c6}
+#equips label:nth-child(2){border:3px solid #ff6b6b}
+body.tv:not(.lobby) #misteri{background:none;padding:0;gap:2vw}
+body.tv #vinil{width:15vh;height:15vh;border:4px solid var(--groc);background:repeating-radial-gradient(circle,#111026 0 5px,#3a3870 6px 7px)}
+body.tv #vinil::after{content:"?";left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:var(--groc);color:var(--tinta);display:grid;place-items:center;font-size:6vh;font-weight:900}
+body.tv .carta{width:min(12vw,19vh,calc(74vw / var(--n)));height:min(12vw,19vh,calc(74vw / var(--n)))}
+body.tv .forat,body.tv .forat.damunt{height:min(12vw,19vh,calc(74vw / var(--n)))}
+body.tv .carta b{font-size:4vh}
+body.tv .carta span{font-size:1.8vh}
+body.tv #agafa,body.tv #sona{font-size:3vh}
+body.tv:not(.lobby) #veu_qr,body.tv:not(.lobby) #reinicia{position:fixed;bottom:1.5vh;margin:0;font-size:1.8vh;padding:.6vh 1vw;background:none;color:var(--paper);border:1px solid var(--paper)}
+body.tv:not(.lobby) #veu_qr{left:1.5vw}
+body.tv:not(.lobby) #reinicia{right:1.5vw}
+body.tv:not(.lobby) #sala{position:fixed;inset:10vh 20vw;z-index:35;background:var(--fons);border:3px solid var(--groc);border-radius:16px;padding:4vh}
+:focus-visible{outline:4px solid var(--groc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#confeti{display:none}}
 </style>
 </head>
 <body>
@@ -182,7 +203,7 @@ body.tv #temps{width:14vw}
   if(C.logo){const i=document.querySelector("#logo");i.src=C.logo;i.hidden=false;}
 })();
 </script>
-<div id="info">Carregant…</div>
+<div id="info" aria-live="polite">Carregant…</div>
 <div id="config">
   <div id="idiomes">
     <button data-l="ca" title="Valencià"><svg viewBox="0 0 27 18"><path fill="#fcd116" d="M0 0h27v18H0z"/><path fill="#da121a" d="M0 2h27v2H0zm0 4h27v2H0zm0 4h27v2H0zm0 4h27v2H0z"/></svg></button>
@@ -196,12 +217,12 @@ body.tv #temps{width:14vw}
     <label>Equip 1<input id="nom0" maxlength="20" placeholder="Nom de l'equip"><small id="estat0">Sense mòbil</small></label>
     <label>Equip 2<input id="nom1" maxlength="20" placeholder="Nom de l'equip"><small id="estat1">Sense mòbil</small></label>
   </div>
-  <button id="comenca">Comença la partida</button>
+  <button id="comenca">Que sone la música!</button>
 </div>
 <div id="inscripcio" hidden><input id="nom" maxlength="20" placeholder="Nom del vostre equip"><button id="inscriu">Inscriu l'equip</button></div>
 <div id="misteri" hidden>
   <div id="marc"><div id="vinil"></div><progress id="temps" max="30" value="0"></progress></div>
-  <div id="agafa">Arrossega’m a la línia del temps</div>
+  <div id="agafa">De quin any soc?</div>
   <button id="sona">Escolta</button><button id="seguent" hidden>Cançó següent</button>
 </div>
 <div id="linies"></div>
@@ -235,7 +256,7 @@ const textQR=()=>T("Escaneja per a jugar des del mòbil: {0}","").replace(/:\s*$
 function idioma(l){
   lang=l;document.documentElement.lang=l;
   const posa=(sel,clau,...a)=>{const e=$(sel);e.textContent=T(clau,...a);};
-  for(const [sel,k] of [["#comenca","Comença la partida"],["#inscriu","Inscriu l'equip"],["#agafa","Arrossega’m a la línia del temps"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","Torna a començar"],["#si","Sí"],["#no","No"],["#ajuda_bt","? Ajuda"],["#tanca","Tanca"]]) posa(sel,k);
+  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","Torna a començar"],["#si","Sí"],["#no","No"],["#ajuda_bt","? Ajuda"],["#tanca","Tanca"]]) posa(sel,k);
   $("#llista").placeholder=T("Enllaç o número de la llista de Deezer (ha de ser pública)");
   $("#solo").textContent=T("Juga a soles i repte diari");
   $("#nom").placeholder=T("Nom del vostre equip");
@@ -306,7 +327,7 @@ function colloca(i){
   if(!Number.isInteger(i)||i<0||i>l.length) return;
   colocada=true;audio.pause();
   const be=bo(l,i);
-  text=`${T(be?"Correcte!":"No és ahí.")} ${actual.titol}, ${actual.autor} (${actual.any})`;
+  text=`${T(be?"Correcte!":"Ui, no anava ahí!")} ${actual.titol}, ${actual.autor} (${actual.any})`;
   if(be) l.splice(i,0,actual);
   else{errors[torn]++;error={n:torn,i,c:actual};}
   if(l.length>=OBJECTIU){acabat=true;text+=". "+T("Guanya {0}!",nom(torn));}
@@ -343,7 +364,7 @@ function reinicia(){
   $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
   $("#config").hidden=$("#sala").hidden=false;
   document.body.classList.add("lobby");
-  $("#info").textContent=T("Posa la teua llista o tria'n una d'aquestes");
+  $("#info").textContent=T("Quina música voleu hui?");
   envia();
 }
 // Confirmació abans de col·locar
@@ -418,7 +439,7 @@ function pinta(v){
     if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
     const sec=document.createElement("section");sec.className="equip"+(n===v.torn?" torn":"");
-    sec.append(h,p,l);cont.append(sec);
+    sec.style.setProperty("--c",["#2ed3c6","#ff6b6b"][n]);sec.style.setProperty("--n",linia.length+1);sec.append(h,p,l);cont.append(sec);
     const forat=i=>{
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=SALA?T("Col·loca ací"):"+";
@@ -426,7 +447,7 @@ function pinta(v){
     };
     linia.forEach((c,i)=>{
       forat(i);
-      const d=document.createElement("div");d.className="carta";
+      const d=document.createElement("div");d.className="carta";d.tabIndex=0;d.onkeydown=e=>{if(e.key==="Enter")d.click();};
       const cara=()=>{d.classList.remove("girada");d.style.backgroundImage=`url("${c.portada}")`;
         d.innerHTML=`<b>${+c.any}</b><span></span>`;d.lastChild.textContent=c.titol+" · "+c.autor;};
       cara();
@@ -476,7 +497,7 @@ $("#tanca").onclick=()=>$("#ajuda").hidden=true;
 idioma(lang);lobby();
 document.querySelectorAll("#idiomes button").forEach(b=>b.onclick=()=>{
   idioma(b.dataset.l);try{localStorage.idioma=lang;}catch(e){}
-  $("#info").textContent=T("Posa la teua llista o tria'n una d'aquestes");lobby();envia();
+  $("#info").textContent=T("Quina música voleu hui?");lobby();envia();
 });
 if(SALA){
   document.body.classList.add("mobil");$("#info").textContent=T("Connectant…");
@@ -514,7 +535,7 @@ if(SALA){
   connecta();
 }
 if(!SALA){
-  $("#info").textContent=T("Posa la teua llista o tria'n una d'aquestes");
+  $("#info").textContent=T("Quina música voleu hui?");
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
   creaSala();
   $("#altra").onclick=()=>accio("seguent");
