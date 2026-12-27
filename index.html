@@ -580,6 +580,11 @@ if(!SALA){
   $("#info").textContent=T("Quina música voleu hui?");
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
   creaSala();
+  // El mode en solitari rep la llista que hi haja triada
+  $("#solo").onclick=()=>{
+    const id=$("#llista").value.match(/(?:playlist\/|^\s*)(\d+)/)?.[1];
+    $("#solo").href="solo.html"+(id?"?llista="+id:"");
+  };
   $("#altra").onclick=()=>accio("seguent");
   $("#nova_llista").onclick=reinicia;
   audio.ontimeupdate=()=>$("#temps").value=audio.currentTime;
