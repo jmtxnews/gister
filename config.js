@@ -19,9 +19,9 @@ const CONFIG = {
   llistes: [                 // suggeriments: nom i número de llista pública
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
     { nom: "GITSTER", id: "16167256163" },
-    { nom: "Indie Spain", id: "6168909284" },
-    { nom: "Metal Temazos", id: "2655390504" },
-    
+    { nom: "METAL", id: "16169623103" },
+    { nom: "INDIE", id: "16169639983" },
+    { nom: "CINEMA", id: "16169635163" },
   ],
   llista: "",                // llista de Deezer per defecte
   objectiu: 10,              // cartes per a guanyar
