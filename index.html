@@ -184,6 +184,45 @@ body.tv:not(.lobby) #sala{position:fixed;inset:10vh 20vw;z-index:35;background:v
 #peu a{color:var(--groc)}
 #idiomes button{color:var(--paper);font-size:2.2vh;font-weight:700;padding:.4vh .8vw;border:2px solid transparent;border-radius:999px}
 #idiomes button.sel{border-color:var(--groc);color:var(--groc)}
+/* Pantalla principal oberta des d'un mòbil: una columna i amb scroll */
+@media (max-width:700px),(max-height:500px){
+body.tv,body.tv.lobby{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:100vh;overflow:auto;padding:16px;font-size:16px}
+body.tv.lobby header{flex-direction:column;gap:8px;text-align:center;justify-content:center;margin-top:36px;padding-bottom:12px}
+body.tv:not(.lobby) header{gap:10px}
+body.tv #logo,body.tv.lobby #logo{height:72px}
+body.tv h1,body.tv.lobby h1{font-size:8vw;margin:0}
+body.lobby #subtitol{font-size:16px}
+body.tv #info,body.lobby #info{font-size:18px;text-align:center;margin:12px 0}
+body.lobby #config{display:flex;gap:14px;font-size:16px;text-align:center;align-self:stretch}
+#idiomes{top:8px;right:8px}#idiomes button{font-size:14px}
+body.lobby #suggerides{flex-wrap:wrap;justify-content:center;gap:10px}
+body.lobby .llista{font-size:14px}body.lobby .llista img{width:88px;height:88px}
+body.lobby input{font-size:16px;padding:12px}
+body.lobby #equips{flex-direction:column;gap:10px}
+body.lobby #equips label{padding:12px}
+body.lobby #equips small{font-size:13px}
+body.lobby #comenca{align-self:stretch;font-size:20px;padding:14px}
+body.lobby #sala{margin:20px auto;text-align:center}
+body.lobby #sala p{max-width:none;font-size:14px}
+body.lobby #qr img,body.lobby #qr canvas{width:180px;height:180px}
+body.lobby #peu{font-size:13px;text-align:center;order:9;margin-top:16px}
+body.lobby input::placeholder{font-size:13px}
+body.tv:not(.lobby) #misteri{flex-wrap:wrap;justify-content:center;gap:12px}
+body.tv #vinil{width:96px;height:96px}
+body.tv #vinil::after{font-size:30px}
+body.tv #temps{width:60vw}
+body.tv #agafa,body.tv #sona{font-size:16px}
+body.tv #linies{flex:none;gap:14px}
+body.tv h2{font-size:16px}
+body.tv .linia{flex-wrap:wrap;justify-content:center;gap:6px}
+body.tv .carta{width:104px;height:104px}
+body.tv .carta b{font-size:22px}body.tv .carta span{font-size:11px}
+body.tv .forat,body.tv .forat.damunt{flex:0 0 36px;height:104px;font-size:18px}
+body.tv:not(.lobby) #veu_qr,body.tv:not(.lobby) #reinicia{position:static;align-self:center;margin:12px 0 0;font-size:14px;padding:8px 16px}
+body.tv:not(.lobby) #sala{inset:5vh 5vw}
+#final{overflow:auto;justify-content:flex-start;padding:24px 0}
+#final h2{font-size:36px}#final p,#final button{font-size:18px}
+}
 </style>
 </head>
 <body>
