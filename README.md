@@ -2,7 +2,10 @@
 
 # Quin any sona?
 
-![Pantalla de partida](captura.png)
+<p align="center">
+  <img src="captura-inici.png" width="49%" alt="Pantalla principal">
+  <img src="captura.png" width="49%" alt="Pantalla de partida">
+</p>
 
 **[▶️ Juga · Juega · Play](https://jmtxnews.github.io/gitster/)**
 
