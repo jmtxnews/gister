@@ -599,7 +599,7 @@ if(!SALA){
   (CONFIG.llistes||[]).forEach(async ll=>{
     const b=document.createElement("button"), img=document.createElement("img"), t=document.createElement("span");
     b.className="llista";img.alt="";t.textContent=ll.nom;b.append(img,t);$("#suggerides").append(b);
-    b.onclick=()=>{$("#llista").value=ll.id;
+    b.onclick=()=>{$("#llista").value=ll.id;try{localStorage.llista=ll.id;}catch(e){}
       document.querySelectorAll(".llista").forEach(x=>x.classList.toggle("triada",x===b));};
     try{img.src=(await deezer("playlist/"+ll.id)).picture_medium;}catch(e){img.hidden=true;}
   });
