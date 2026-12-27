@@ -182,6 +182,8 @@ body.tv:not(.lobby) #sala{position:fixed;inset:10vh 20vw;z-index:35;background:v
 :focus-visible{outline:4px solid var(--groc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#confeti{display:none}}
 #peu a{color:var(--groc)}
+#idiomes button{color:var(--paper);font-size:2.2vh;font-weight:700;padding:.4vh .8vw;border:2px solid transparent;border-radius:999px}
+#idiomes button.sel{border-color:var(--groc);color:var(--groc)}
 </style>
 </head>
 <body>
@@ -207,9 +209,9 @@ body.tv:not(.lobby) #sala{position:fixed;inset:10vh 20vw;z-index:35;background:v
 <div id="info" aria-live="polite">Carregant…</div>
 <div id="config">
   <div id="idiomes">
-    <button data-l="ca" title="Valencià"><svg viewBox="0 0 27 18"><path fill="#fcd116" d="M0 0h27v18H0z"/><path fill="#da121a" d="M0 2h27v2H0zm0 4h27v2H0zm0 4h27v2H0zm0 4h27v2H0z"/></svg></button>
-    <button data-l="es" title="Castellano"><svg viewBox="0 0 27 18"><path fill="#aa151b" d="M0 0h27v18H0z"/><path fill="#f1bf00" d="M0 4.5h27v9H0z"/></svg></button>
-    <button data-l="en" title="English"><svg viewBox="0 0 27 18"><path fill="#012169" d="M0 0h27v18H0z"/><path stroke="#fff" stroke-width="3.6" d="M0 0l27 18M27 0L0 18"/><path stroke="#c8102e" stroke-width="1.4" d="M0 0l27 18M27 0L0 18"/><path stroke="#fff" stroke-width="6" d="M13.5 0v18M0 9h27"/><path stroke="#c8102e" stroke-width="3.6" d="M13.5 0v18M0 9h27"/></svg></button>
+    <button data-l="ca" lang="ca" aria-label="Català" title="Català">CAT</button>
+    <button data-l="es" lang="es" aria-label="Castellano" title="Castellano">CAST</button>
+    <button data-l="en" lang="en" aria-label="English" title="English">ENG</button>
   </div>
   <a id="solo" href="solo.html"></a>
   <div id="suggerides"></div>
