@@ -17,7 +17,7 @@ const CONFIG = {
   fonts: { titols: "Bungee", text: "Nunito" },   // noms de Google Fonts
   llistes: [                 // suggeriments: nom i número de llista pública
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
-    { nom: "Hitster", id: "12204287271" },
+    { nom: "GITSTER", id: "16167256163" },
     { nom: "Indie Spain", id: "6168909284" },
     { nom: "Metal Temazos", id: "2655390504" },
     
