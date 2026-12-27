@@ -13,12 +13,34 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22
 .carta{display:flex;gap:10px;align-items:center;text-align:left;background:var(--clar);color:var(--fosc);border-radius:10px;padding:8px}
 .carta img{width:44px;height:44px;border-radius:6px}
 a{color:var(--accent)}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;text-align:left}
+header img{width:48px;height:48px}header h1{flex:1;font-size:1.5rem;margin:0}
+#ajuda_bt{padding:6px 14px;margin:0;background:none;color:var(--clar);border:2px solid var(--clar)}
+#ajuda{position:fixed;inset:0;z-index:9;background:var(--fons);padding:32px;line-height:1.6}
+#vinil{width:130px;height:130px;margin:20px auto 8px;border-radius:50%;border:5px solid var(--accent);display:grid;place-items:center;background:repeating-radial-gradient(circle,#111026 0 5px,#3a3870 6px 7px)}
+#vinil::first-line{color:var(--accent)}
+#vinil{font-size:3.5rem;font-weight:900;color:var(--accent)}
+#vinil.gira{animation:gira 1.8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#info{font-size:1.2rem;font-weight:700;min-height:1.4em}
+#marcador{display:flex;justify-content:space-between;padding:8px 16px;border:2px solid #2ed3c6;border-radius:999px;font-weight:700;font-size:1.2rem}
+#vides{color:#ff6b6b;letter-spacing:4px}
+#final b{font-size:5rem;color:var(--accent)}#final p{margin:0;font-size:1.4rem}
+#sona,#comparteix{background:var(--accent)}
+.carta{margin:4px 0}.carta img{width:72px;height:72px}
+.forat{min-height:52px}
+:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#vinil.gira{animation:none}}
 </style>
 </head>
 <body>
-<h1></h1>
+<header><img src="logo.svg" alt=""><h1></h1><button id="ajuda_bt">?</button></header>
+<div id="ajuda" hidden><h2></h2><p></p><button id="tanca"></button></div>
+<div id="vinil" aria-hidden="true">?</div>
 <div id="menu"><button id="diari"></button><button id="lliure"></button></div>
-<p id="info"></p>
+<p id="info" aria-live="polite"></p>
+<div id="marcador" hidden><span id="punts"></span><span id="vides"></span></div>
+<div id="final" hidden><b></b><p></p></div>
 <button id="sona" hidden></button><button id="comparteix" hidden></button>
 <div id="linia"></div>
 <p><a href="index.html" id="equips"></a></p>
@@ -88,10 +110,13 @@ async function seguent(){
 function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
 function pinta(text){
   const punts=p.marques.filter(Boolean).length, vides=Math.max(0,3-p.marques.filter(m=>!m).length);
-  $("#info").textContent=(text?text+" · ":"")+T("Encerts: {0} · Vides: {1}",punts,"❤".repeat(vides)||"0");
+  $("#info").textContent=text||(actual?T("De quin any soc?"):"");
+  $("#marcador").hidden=false;$("#punts").textContent=`${punts} / ${MAX}`;$("#vides").textContent="❤".repeat(vides)+"♡".repeat(3-vides);
+  $("#vinil").hidden=!actual;$("#final").hidden=!!actual||!!text;
+  $("#final b").textContent=punts;$("#final p").textContent=p.marques.map(m=>m?"🟩":"🟥").join("");
   $("#sona").hidden=!actual;$("#comparteix").hidden=!!actual||!!text;
   if(!actual&&!text){
-    if(!diari){const r=Math.max(punts,llig("record")||0);desa("record",r);$("#info").textContent+=" · "+T("Rècord: {0}",r);}
+    if(!diari){const r=Math.max(punts,llig("record")||0);desa("record",r);$("#info").textContent=T("Rècord: {0}",r);}
     $("#menu").hidden=false;
   }
   const l=$("#linia");l.innerHTML="";
@@ -117,9 +142,14 @@ function colloca(i){
   audio.pause();p.marques.push(be?1:0);
   if(be) l.splice(i,0,c);
   if(diari) desa("repte2",p);
-  pinta(`${T(be?"Correcte!":"No és ahí.")} ${c.titol} (${c.any})`);
+  pinta(`${T(be?"Correcte!":"Ui, no anava ahí!")} ${c.titol} (${c.any})`);
   setTimeout(()=>seguent().catch(()=>{$("#info").textContent=T("No he pogut obrir la llista: {0}","Deezer");$("#menu").hidden=false;}),3000);
 }
+$("#ajuda_bt").setAttribute("aria-label",T("? Ajuda"));$("#tanca").textContent=T("Tanca");
+$("#ajuda h2").textContent=T("Com es juga");
+$("#ajuda p").textContent=T("Escolta, col·loca cada cançó per any i confirma amb un segon toc. Tens tres vides i deu cançons. El repte diari és igual per a tothom.");
+$("#ajuda_bt").onclick=()=>$("#ajuda").hidden=false;$("#tanca").onclick=()=>$("#ajuda").hidden=true;
+audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
 $("#diari").onclick=()=>comenca(true);$("#lliure").onclick=()=>comenca(false);
 $("#sona").onclick=()=>audio.paused?audio.play():audio.pause();
 $("#comparteix").onclick=async()=>{
