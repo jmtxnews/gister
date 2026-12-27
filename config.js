@@ -4,6 +4,7 @@ const CONFIG = {
   idioma: "ca",              // idioma inicial: ca, es o en
   subtitol: { ca: "Quin any sona? Escolteu, penseu i ordeneu les cançons", es: "Escuchad, pensad y ordenad las canciones", en: "Listen, think and sort the songs" },
   peu: "Creat per A. Gisbert",
+  contacte: ["jmtx.news", "gmail.com"],
   logo: "logo.svg",          // "" per a no mostrar-ne
   favicon: "favicon.svg",
   colors: {
