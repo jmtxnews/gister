@@ -35,6 +35,7 @@ const I18N = { es:{}, en:{} };
 ["Toca una altra vegada per a confirmar","Toca otra vez para confirmar","Tap again to confirm"],
 ["Com es juga","Cómo se juega","How to play"],
 ["Escolta, col·loca cada cançó per any i confirma amb un segon toc. Tens tres vides i deu cançons. El repte diari és igual per a tothom.","Escucha, coloca cada canción por año y confirma con un segundo toque. Tienes tres vidas y diez canciones. El reto diario es igual para todos.","Listen, place each song by year and tap again to confirm. You have three lives and ten songs. The daily challenge is the same for everyone."],
+["Contacte","Contacto","Contact"],
 ["a0","Cómo se juega","How to play"],
 ["a1","<b>Tu turno:</b> pulsa «Escuchar», elige dónde va la canción por año y confirma. El turno cambia solo.","<b>Your turn:</b> press “Listen”, choose where the song goes by year and confirm. The turn then passes on its own."],
 ["a2","<b>Gana</b> quien llegue antes a {0} cartas.","<b>First to</b> {0} cards wins."]

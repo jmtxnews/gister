@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quin any sona?</title>
 <link rel="icon" href="favicon.svg">
-<script src="config.js"></script><script src="idiomes.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
+<script src="config.js"></script><script src="idiomes.js"></script><script src="peu.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
 <style>
 body{margin:0 auto;max-width:460px;padding:16px;text-align:center;font-family:system-ui,sans-serif;background:var(--fons);color:var(--clar)}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;margin:6px;background:var(--clar);color:var(--fosc)}
@@ -44,6 +44,7 @@ header img{width:48px;height:48px}header h1{flex:1;font-size:1.5rem;margin:0}
 <button id="sona" hidden></button><button id="comparteix" hidden></button>
 <div id="linia"></div>
 <p><a href="index.html" id="equips"></a></p>
+<footer id="peu" style="font-size:.85rem;margin-top:24px"></footer>
 <script>
 const $=s=>document.querySelector(s), C=CONFIG;
 let lang="ca";try{lang=localStorage.idioma||C.idioma||"ca";}catch(e){}
@@ -150,6 +151,7 @@ $("#ajuda h2").textContent=T("Com es juga");
 $("#ajuda p").textContent=T("Escolta, col·loca cada cançó per any i confirma amb un segon toc. Tens tres vides i deu cançons. El repte diari és igual per a tothom.");
 $("#ajuda_bt").onclick=()=>$("#ajuda").hidden=false;$("#tanca").onclick=()=>$("#ajuda").hidden=true;
 audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
+posaPeu(typeof C.peu==="object"?C.peu[lang]??C.peu.ca:C.peu||"",T("Contacte"));
 $("#diari").onclick=()=>comenca(true);$("#lliure").onclick=()=>comenca(false);
 $("#sona").onclick=()=>audio.paused?audio.play():audio.pause();
 $("#comparteix").onclick=async()=>{

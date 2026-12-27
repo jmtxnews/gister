@@ -1,4 +1,8 @@
-# 🎵 Quin any sona?
+<p align="center"><img src="logo.svg" width="140" alt="Logo de Quin any sona?"></p>
+
+# Quin any sona?
+
+![Pantalla de partida](captura.png)
 
 **[▶️ Juga · Juega · Play](https://jmtxnews.github.io/gitster/)**
 
@@ -31,6 +35,7 @@ Canvia també l'adreça que apareix en el `User-Agent` de `genera-anys.mjs` per 
 | `llista`, `diaria` | Llista per defecte i llista del repte diari |
 | `objectiu`, `espera` | Cartes per a guanyar i segons abans de passar el torn |
 | `anys`, `videos` | Any o videoclip d'una cançó, per títol |
+| `autor`, `contacte` | Crèdit del peu i correu: `["usuari", "domini.com"]` |
 
 L'`id` és el número final de l'enllaç d'una llista **pública** de Deezer.
 
@@ -66,6 +71,7 @@ Cambia también la dirección que aparece en el `User-Agent` de `genera-anys.mjs
 | `llista`, `diaria` | Lista por defecto y lista del reto diario |
 | `objectiu`, `espera` | Cartas para ganar y segundos antes de pasar el turno |
 | `anys`, `videos` | Año o videoclip de una canción, por título |
+| `autor`, `contacte` | Crédito del pie y correo: `["usuario", "dominio.com"]` |
 
 El `id` es el número final del enlace de una lista **pública** de Deezer.
 
@@ -101,6 +107,7 @@ Also change the address in the `User-Agent` inside `genera-anys.mjs` to your own
 | `llista`, `diaria` | Default playlist and daily challenge playlist |
 | `objectiu`, `espera` | Cards needed to win and seconds before the turn passes |
 | `anys`, `videos` | Year or music video for a song, by title |
+| `autor`, `contacte` | Footer credit and email: `["user", "domain.com"]` |
 
 The `id` is the final number in the link of a **public** Deezer playlist.
 
@@ -118,6 +125,7 @@ GitHub may disable scheduled runs on forks and inactive repositories: re-enable 
 | `solo.html` | Mode en solitari · Modo en solitario · Solo mode |
 | `config.js` | Configuració · Configuración · Settings |
 | `idiomes.js` | Traduccions · Traducciones · Translations |
+| `peu.js` | Peu de pàgina · Pie de página · Footer |
 | `anys.js` | Cerca de l'any · Búsqueda del año · Year lookup |
 | `anys-llistes.js` | Anys calculats (automàtic) · Años calculados · Computed years |
 | `genera-anys.mjs`, `.github/workflows/anys.yml` | Acció de GitHub · Acción de GitHub · GitHub Action |
@@ -131,3 +139,6 @@ Mòbils: usa la IP de l'ordinador, no `localhost` · Móviles: usa la IP del ord
 
 ## Serveis · Servicios · Services
 [Deezer](https://developers.deezer.com) · [MusicBrainz](https://musicbrainz.org) · [PeerJS](https://peerjs.com) · YouTube. Reviseu les seues condicions · Revisad sus condiciones · Check their terms.
+
+## Llicència · Licencia · License
+© A. Gisbert · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Pots copiar-lo i adaptar-lo citant l'autor, sense ús comercial i compartint amb la mateixa llicència · Puedes copiarlo y adaptarlo citando al autor, sin uso comercial y compartiendo con la misma licencia · You may copy and adapt it with attribution, for non-commercial use, under the same licence.
