@@ -40,3 +40,114 @@ const I18N = { es:{}, en:{} };
 ["a1","<b>Tu turno:</b> pulsa «Escuchar», elige dónde va la canción por año y confirma. El turno cambia solo.","<b>Your turn:</b> press “Listen”, choose where the song goes by year and confirm. The turn then passes on its own."],
 ["a2","<b>Gana</b> quien llegue antes a {0} cartas.","<b>First to</b> {0} cards wins."]
 ].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
+
+[["Com voleu jugar?", "¿Cómo queréis jugar?", "How do you want to play?"], ["Jugar sol", "Jugar solo", "Play solo"], ["Jugar en equip", "Jugar en equipo", "Play in teams"], ["Joc lliure", "Juego libre", "Free play"], ["Joc normal", "Juego normal", "Classic game"], ["Partida ràpida", "Partida rápida", "Quick game"], ["← Enrere", "← Atrás", "← Back"], ["▲ Més antigues", "▲ Más antiguas", "▲ Older"], ["▼ Més noves", "▼ Más nuevas", "▼ Newer"], ["Per a la partida ràpida calen els dos mòbils.", "Para la partida rápida hacen falta los dos móviles.", "Quick game needs both phones."], ["{0}: {1} punts", "{0}: {1} puntos", "{0}: {1} points"], ["Punt per a {0}!", "¡Punto para {0}!", "Point for {0}!"], ["{0} ha fallat. Ho pot provar {1}.", "{0} ha fallado. Puede probar {1}.", "{0} missed. {1} can try."], ["Ningú l'ha encertada!", "¡Nadie ha acertado!", "Nobody got it!"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
+
+// Text de l'ajuda
+const AJUDA={
+ "ca": [
+  [
+   "Com es juga",
+   "Sona un fragment de 30 segons d'una cançó i has d'endevinar on va en una línia del temps, segons l'any en què es va publicar per primera vegada. No cal saber l'any exacte: només si és anterior, posterior o d'entre les cançons que ja hi ha. Si dos cançons són del mateix any, val tant abans com després."
+  ],
+  [
+   "Jugar sol",
+   "Prem «Escolta» per a sentir o parar la cançó. Les cançons s'ordenen de dalt a baix: les més antigues dalt i les més noves baix. Toca «Col·loca ací» on creus que va i torna a tocar per a confirmar. Tens tres vides i deu cançons: cada errada et lleva una vida."
+  ],
+  [
+   "Repte diari i joc lliure",
+   "En el repte diari tothom té les mateixes cançons en el mateix orde, i es juga amb la primera llista. Al final pots compartir el resultat. En el joc lliure tries la llista i jugues tantes vegades com vulgues; es guarda el teu rècord."
+  ],
+  [
+   "Jugar en equip",
+   "La pantalla gran mostra la partida i reproduïx la música. Cada equip pot connectar un mòbil escanejant el codi QR i escriure el seu nom. Les cançons s'ordenen d'esquerra a dreta: les més antigues a l'esquerra i les més noves a la dreta."
+  ],
+  [
+   "Joc normal",
+   "Els equips juguen per torns i cada un té la seua línia. Prem «Escolta», tria el lloc (tocant-lo o arrossegant «De quin any soc?») i confirma. El torn canvia a soles. Guanya qui arriba abans a {0} cartes. Els mòbils són opcionals: també es pot jugar des de la pantalla gran."
+  ],
+  [
+   "Partida ràpida",
+   "Els dos equips escolten la mateixa cançó i compartixen la línia. Cal un mòbil per equip. Prem «Escolta» i el primer que la col·loca bé guanya un punt. Si un equip falla, ja no pot tornar a provar amb eixa cançó i l'altre té l'oportunitat. Si fallen els dos, es mostra l'any i es passa a la següent. Guanya qui arriba abans a 10 punts."
+  ],
+  [
+   "La llista de cançons",
+   "Pots triar una de les llistes suggerides o apegar l'enllaç llarg (o el número) d'una llista pública de Deezer."
+  ],
+  [
+   "Si alguna cosa falla",
+   "Si la música no sona, prem «Escolta» i comprova el volum. Si un mòbil es desconnecta, deixa la pàgina oberta i es tornarà a connectar. No tanques ni recarregues la pantalla gran, perquè es perdria la partida en equip."
+  ]
+ ],
+ "es": [
+  [
+   "Cómo se juega",
+   "Suena un fragmento de 30 segundos de una canción y hay que adivinar dónde va en una línea del tiempo, según el año en que se publicó por primera vez. No hace falta saber el año exacto: solo si es anterior, posterior o está entre las canciones que ya hay. Si dos canciones son del mismo año, vale antes o después."
+  ],
+  [
+   "Jugar solo",
+   "Pulsa «Escuchar» para oír o parar la canción. Las canciones se ordenan de arriba abajo: las más antiguas arriba y las más nuevas abajo. Toca «Colocar aquí» donde creas que va y vuelve a tocar para confirmar. Tienes tres vidas y diez canciones: cada fallo te quita una vida."
+  ],
+  [
+   "Reto diario y juego libre",
+   "En el reto diario todos tienen las mismas canciones en el mismo orden, y se juega con la primera lista. Al final puedes compartir el resultado. En el juego libre eliges la lista y juegas las veces que quieras; se guarda tu récord."
+  ],
+  [
+   "Jugar en equipo",
+   "La pantalla grande muestra la partida y reproduce la música. Cada equipo puede conectar un móvil escaneando el código QR y escribir su nombre. Las canciones se ordenan de izquierda a derecha: las más antiguas a la izquierda y las más nuevas a la derecha."
+  ],
+  [
+   "Juego normal",
+   "Los equipos juegan por turnos y cada uno tiene su línea. Pulsa «Escuchar», elige el sitio (tocándolo o arrastrando «¿De qué año soy?») y confirma. El turno cambia solo. Gana quien llegue antes a {0} cartas. Los móviles son opcionales: también se puede jugar desde la pantalla grande."
+  ],
+  [
+   "Partida rápida",
+   "Los dos equipos escuchan la misma canción y comparten la línea. Hace falta un móvil por equipo. Pulsa «Escuchar»: el primero que la coloca bien gana un punto. Si un equipo falla, ya no puede volver a probar con esa canción y el otro tiene su oportunidad. Si fallan los dos, se muestra el año y se pasa a la siguiente. Gana quien llegue antes a 10 puntos."
+  ],
+  [
+   "La lista de canciones",
+   "Puedes elegir una de las listas sugeridas o pegar el enlace largo (o el número) de una lista pública de Deezer."
+  ],
+  [
+   "Si algo falla",
+   "Si la música no suena, pulsa «Escuchar» y comprueba el volumen. Si un móvil se desconecta, deja la página abierta y volverá a conectarse. No cierres ni recargues la pantalla grande, porque se perdería la partida."
+  ]
+ ],
+ "en": [
+  [
+   "How to play",
+   "A 30-second clip plays and you decide where the song goes on a timeline, by the year it was first released. You don’t need the exact year: just whether it is older, newer or between the songs already there. Songs from the same year can go on either side."
+  ],
+  [
+   "Playing solo",
+   "Press “Listen” to play or pause. Songs are sorted top to bottom: oldest at the top, newest at the bottom. Tap “Place here” where you think it goes, then tap again to confirm. You have three lives and ten songs; each miss costs a life."
+  ],
+  [
+   "Daily challenge and free play",
+   "In the daily challenge everyone gets the same songs in the same order, from the first playlist. You can share your result at the end. In free play you pick the playlist and play as often as you like; your best score is saved."
+  ],
+  [
+   "Playing in teams",
+   "The big screen shows the game and plays the music. Each team can connect a phone by scanning the QR code and enter its name. Songs are sorted left to right: oldest on the left, newest on the right."
+  ],
+  [
+   "Classic game",
+   "Teams take turns and each has its own line. Press “Listen”, choose the spot (tap it or drag “What year am I?”) and confirm. The turn passes on its own. First to {0} cards wins. Phones are optional: you can also play on the big screen."
+  ],
+  [
+   "Quick game",
+   "Both teams hear the same song and share one line. Each team needs a phone. Press “Listen”: the first to place it correctly scores a point. A team that misses can’t retry that song, so the other team gets a chance. If both miss, the year is shown and the next song follows. First to 10 points wins."
+  ],
+  [
+   "The playlist",
+   "Pick one of the suggested playlists or paste the full link (or number) of a public Deezer playlist."
+  ],
+  [
+   "If something goes wrong",
+   "If there’s no sound, press “Listen” and check the volume. If a phone disconnects, keep the page open and it will reconnect. Don’t close or reload the big screen or the team game is lost."
+  ]
+ ]
+};
+function pintaAjuda(el,lang,meta){
+  el.innerHTML=(AJUDA[lang]||AJUDA.ca).map(([t,p],i)=>`<h${i?3:2}>${t}</h${i?3:2}><p>${p.replace("{0}",meta)}</p>`).join("");
+}
