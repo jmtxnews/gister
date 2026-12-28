@@ -6,7 +6,7 @@ const CONFIG = {
   peu: "Creat per A. Gisbert",
   contacte: ["jmtx.news", "gmail.com"],
   logo: "logo.svg",          // "" per a no mostrar-ne
-  favicon: "logo.svg",
+  favicon: "logo.svg?v=2",
   pestanya: "Quin any sona? El joc de les cançons",
   colors: {
     fons: "#1d1b4c",         // fons de la pàgina
