@@ -59,7 +59,7 @@ const CONFIG = {
   // (si canvies vides o cançons, revisa també el text d'ajuda)
 
   // Targetes d'anys de la principal. [] = cap
-  targetes: ["1964", "1978", "1985", "?", "1999", "2010", "2021"],
+  targetes: ["1969", "1978", "1983", "?", "1999", "2014", "2026"],
 
   // ---------- TEXTOS ----------
   // La part de l'esquerra és l'identificador: NO la canvies. Canvia ca, es i en.
