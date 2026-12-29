@@ -304,6 +304,17 @@ body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button::after{fon
 body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #targetes{gap:6px;margin-top:24px}
 #targetes i{width:40px;height:40px;font-size:10px;border-radius:6px}
 }
+/* Colors clars també en la partida */
+body{--fons:#f4f3fb;--paper:#1d1b4c;--tinta:#fff}
+#peu a{color:var(--paper)}
+body #agafa,body .forat.triat{color:var(--paper)}
+body #sona{background:linear-gradient(var(--groc),var(--groc)) left/0% 100% no-repeat #fff;color:var(--paper);border:2px solid var(--paper)}
+body .forat:hover,body .forat.damunt{border-color:var(--paper)}
+body .equip h2,body .equip h2.torn{color:var(--paper)}
+body.tv #vinil::after{color:var(--paper)}
+body.mobil .carta:not(.mal){background:#fff;color:var(--paper);border:2px solid var(--paper)}
+body #final h2{color:var(--paper)}
+body.mobil #ajuda_bt{width:46px;height:46px;padding:0;border:2px solid var(--paper);background:#fff;color:var(--paper)}
 </style>
 </head>
 <body>
@@ -353,7 +364,7 @@ body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #targetes{gap:6px;margi
 <div id="linies"></div>
 <button id="veu_qr" hidden>Codi per als mòbils</button>
 <button id="reinicia" hidden>Torna a començar</button>
-<button id="ajuda_bt" aria-label="Ajuda">? Ajuda</button>
+<button id="ajuda_bt" aria-label="Ajuda">?</button>
 <div id="ajuda" hidden><div></div><button id="tanca">Tanca</button></div>
 <div id="final" hidden><div id="confeti"></div><h2></h2><p></p><div id="sonades"></div>
   <button id="altra"></button><button id="nova_llista"></button></div>
@@ -375,7 +386,7 @@ const textQR=()=>T("Escaneja per a jugar des del mòbil: {0}","").replace(/:\s*$
 function idioma(l){
   lang=l;document.documentElement.lang=l;
   const posa=(sel,clau,...a)=>{const e=$(sel);e.textContent=T(clau,...a);};
-  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","← Enrere"],["#ajuda_bt","? Ajuda"],["#tanca","Tanca"]]) posa(sel,k);
+  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","← Enrere"],["#tanca","Tanca"]]) posa(sel,k);
   $("#llista").placeholder=T("Enllaç o número de la llista de Deezer (ha de ser pública)");
   $("#nom").placeholder=T("Nom del vostre equip");
   [0,1].forEach(n=>{$("#nom"+n).placeholder=T("Nom de l'equip");$("#nom"+n).parentNode.firstChild.textContent=T("Equip {0}",n+1);});
@@ -385,6 +396,8 @@ function idioma(l){
   if($("#sala p").textContent) $("#sala p").textContent=textQR();
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);posaPeu(cfg(CONFIG.peu),T("Contacte"));
+  document.querySelector('meta[name="theme-color"]').content="#f4f3fb";
+  $("#ajuda_bt").setAttribute("aria-label",T("? Ajuda"));
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
 }
 const OBJECTIU_RAPID=10;
@@ -438,13 +451,14 @@ async function treu(){
   carregant=false;return c;
 }
 const AUTO=5000; // Escolta es prem sol
-let t_auto=0, fi_auto=0, triat=null;
+let t_auto=0, fi_auto=0, triat=null, carregaSo=false, t_rotul=0;
+I18N.es["Carregant…"]="Cargando…";I18N.en["Carregant…"]="Loading…";
 function atura_auto(){clearTimeout(t_auto);fi_auto=0;}
 const sonaAra=()=>audio.play().catch(()=>$("#info").textContent=T("Prem Escolta en la pantalla principal."));
 async function nova(){
   atura_auto();
-  error=null;fora=[false,false];colocada=true;text=T("Carregant la cançó…");audio.pause();envia();
-  actual=await treu();
+  error=null;fora=[false,false];colocada=true;text=T("Carregant la cançó…");audio.pause();carregaSo=true;envia();
+  actual=await treu();carregaSo=false;
   if(!actual){acabat=true;const [a,b]=marca();
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
   else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";
@@ -490,7 +504,7 @@ function accio(a,i,n=torn){
   }
 }
 function envia(){
-  const estat={lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora,auto:fi_auto?Math.max(0,fi_auto-Date.now()):0};
+  const estat={lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora,carrega:carregaSo,auto:fi_auto?Math.max(0,fi_auto-Date.now()):0};
   mobils.forEach((c,n)=>{
     if(!c) return;
     if(!linies) return c.send({jo:n,lang,noms,espera:true});
@@ -584,7 +598,11 @@ function pinta(v){
   const so=$("#sona");so.classList.toggle("omplint",v.auto>0);so.style.animationDelay=v.auto>0?`${v.auto-5000}ms`:"";
   document.body.classList.toggle("rapid",!!v.rapid);
   $("#info").textContent=SALA?`${v.noms[jo]||T("Equip {0}",jo+1)}. ${v.text}`:v.text;
-  $("#agafa").hidden=$("#sona").hidden=!obert;
+  $("#agafa").hidden=!obert;
+  // «Carregant…» mentre arriba la cançó i mentre s'ompli el botó
+  const b=$("#sona");b.hidden=!(obert||(meu&&v.carrega&&!v.acabat));b.disabled=!!v.carrega;
+  b.textContent=T(v.carrega||v.auto>0?"Carregant…":"Escolta");
+  clearTimeout(t_rotul);if(v.auto>0) t_rotul=setTimeout(()=>b.textContent=T("Escolta"),v.auto);
   if(!SALA&&(v.rapid||mobils[v.torn])) $("#agafa").hidden=true; // ja juguen des del mòbil
   $("#seguent").hidden=!v.acabat;
   $("#seguent").textContent=T(v.acabat?"Torna a jugar":"Passa el torn");

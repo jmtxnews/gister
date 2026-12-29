@@ -44,6 +44,17 @@ body{padding-top:60px}
 #sona{background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat var(--clar)}
 .omplint{animation:omple 5s linear}
 @keyframes omple{from{background-size:0% 100%}to{background-size:100% 100%}}
+/* Colors clars, com la pantalla principal */
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700&display=swap">
+<style>
+body{--fons:#f4f3fb;--clar:#1d1b4c;--fosc:#fff;font-family:Nunito,system-ui,sans-serif}
+header h1{font-family:Bungee,system-ui,sans-serif;font-weight:400}
+a,.sentit,#final b{color:var(--clar)}
+#sona{background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat #fff;color:var(--clar);border:2px solid var(--clar)}
+#comparteix,.forat.triat{color:var(--clar)}
+.carta{background:#fff;color:var(--clar);border:2px solid var(--clar)}
+#ajuda_bt{width:46px;height:46px;padding:0;background:#fff}
 </style>
 </head>
 <body>
@@ -101,7 +112,7 @@ async function carta(){
 }
 const final=()=>p.marques.filter(m=>!m).length>=3||p.marques.length>=MAX;
 async function comenca(esDiari){
-  if(ocupat) return;ocupat=true;diari=esDiari;$("#menu").hidden=true;$("#info").textContent=T("Carregant la llista…");
+  if(ocupat) return;ocupat=true;diari=esDiari;$("#menu").hidden=true;$("#info").textContent=T("Carregant la llista…");espera();
   try{
     p=diari&&llig("repte2");
     if(!p||p.dia!==dia()){
@@ -110,13 +121,13 @@ async function comenca(esDiari){
       p.linia=[await carta()];
     }
     await seguent();
-  }catch(e){$("#info").textContent=T("No he pogut obrir la llista: {0}",e.message);$("#menu").hidden=false;}
+  }catch(e){$("#info").textContent=T("No he pogut obrir la llista: {0}",e.message);$("#menu").hidden=false;$("#sona").hidden=true;}
   ocupat=false;
 }
 async function seguent(){
   actual=null;
   if(!final()){
-    const abans=p.i;actual=await carta();
+    const abans=p.i;espera();actual=await carta();
     p.pendent=abans; // si recarrega, torna la mateixa cançó
   }
   guarda();pinta();
@@ -124,9 +135,12 @@ async function seguent(){
 }
 // Escolta s'omple i es prem sol als 5 segons
 let t_auto=0;
-function atura_auto(){clearTimeout(t_auto);$("#sona").classList.remove("omplint");}
+I18N.es["Carregant…"]="Cargando…";I18N.en["Carregant…"]="Loading…";
+function rotul(carregant){$("#sona").textContent=T(carregant?"Carregant…":"Escolta");}
+function espera(){atura_auto();rotul(true);$("#sona").disabled=true;$("#sona").hidden=false;}
+function atura_auto(){clearTimeout(t_auto);$("#sona").classList.remove("omplint");$("#sona").disabled=false;rotul(false);}
 function compta(){
-  atura_auto();void $("#sona").offsetWidth;$("#sona").classList.add("omplint");
+  atura_auto();void $("#sona").offsetWidth;$("#sona").classList.add("omplint");rotul(true);
   t_auto=setTimeout(()=>{atura_auto();audio.play().catch(()=>{});},5000);
 }
 function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
@@ -175,6 +189,7 @@ pintaAjuda($("#ajuda div"),lang,C.objectiu||10);
 $("#ajuda_bt").onclick=()=>$("#ajuda").hidden=false;$("#tanca").onclick=()=>$("#ajuda").hidden=true;
 audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
 posaPeu(typeof C.peu==="object"?C.peu[lang]??C.peu.ca:C.peu||"",T("Contacte"));
+document.querySelector('meta[name="theme-color"]').content="#f4f3fb";
 // Partida lliure: la llista marcada en la primera pàgina
 let lliure=new URLSearchParams(location.search).get("llista");
 try{lliure=lliure||localStorage.llista;}catch(e){}
