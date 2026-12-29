@@ -1,6 +1,6 @@
 // PERSONALITZACIÓ: canvia estos valors i recarrega la pàgina
 const CONFIG = {
-  titol: "GITSTER",
+  titol: "GISTER",
   idioma: "ca",              // idioma inicial: ca, es o en
   subtitol: { ca: "Quin any sona? Escolteu, penseu i ordeneu les cançons", es: "Escuchad, pensad y ordenad las canciones", en: "Listen, think and sort the songs" },
   peu: "Creat per A. Gisbert",
@@ -18,7 +18,7 @@ const CONFIG = {
   fonts: { titols: "Bungee", text: "Nunito" },   // noms de Google Fonts
   llistes: [                 // suggeriments: nom i número de llista pública
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
-    { nom: "GITSTER", id: "16167256163" },
+    { nom: "GISTER", id: "16167256163" },
     { nom: "METAL", id: "16169623103" },
     { nom: "INDIE", id: "16169639983" },
     { nom: "CINEMA", id: "16169635163" },

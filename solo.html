@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quin any sona?</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gitster · Quin any sona?">
+<meta property="og:title" content="Gister · Quin any sona?">
 <meta property="og:description" content="Escolta, col·loca les cançons per any i supera el repte diari.">
 <meta property="og:url" content="https://jmtxnews.github.io/gitster/solo.html">
 <meta property="og:image" content="https://jmtxnews.github.io/gitster/logo.png">
@@ -195,9 +195,9 @@ $("#enrere").onclick=()=>{
 $("#comparteix").onclick=async()=>{
   // Repte diari: "compartir" de config.js. Partida lliure: "compartirLliure" (opcional)
   const msg=diari?C.compartir:C.compartirLliure||{
-    ca:"He encertat {encerts} de 10 cançons en una partida del joc Gitster. Em superes?",
-    es:"He acertado {encerts} de 10 canciones en una partida del juego Gitster. ¿Me superas?",
-    en:"I got {encerts} out of 10 songs right playing Gitster. Can you beat me?"
+    ca:"He encertat {encerts} de 10 cançons en una partida del joc Gister. Em superes?",
+    es:"He acertado {encerts} de 10 canciones en una partida del juego Gister. ¿Me superas?",
+    en:"I got {encerts} out of 10 songs right playing Gister. Can you beat me?"
   };
   const frase=typeof msg==="object"?msg[lang]??msg.ca:msg||"";
   const data=p.dia.split("-").reverse().map(x=>x.padStart(2,"0")).join("-"); // dia-mes-any

@@ -268,6 +268,42 @@ body.tv header{padding-left:0}
 body.tv:not(.lobby) header{margin-top:40px}
 body.tv:not(.mobil) .forat.triat{flex:0 0 104px;font-size:28px}
 }
+/* Restyling: pantalla principal clara */
+body.lobby{--fons:#f4f3fb;--paper:#1d1b4c;--tinta:#fff}
+body.lobby #idiomes{top:12px;right:68px;background:#fff;border:2px solid var(--paper);border-radius:999px;padding:3px;gap:2px}
+body.lobby #idiomes button.sel{background:var(--paper);color:#fff;border-color:var(--paper)}
+body.lobby #ajuda_bt{display:block;position:fixed;top:12px;right:12px;z-index:11;width:46px;height:46px;margin:0;padding:0;background:#fff;color:var(--paper);border:2px solid var(--paper);font-size:20px}
+body.lobby #ajuda:not([hidden]){display:block;position:fixed;inset:0;z-index:40;overflow:auto;background:var(--fons);padding:24px;text-align:left}
+body.lobby #peu a{color:var(--paper)}
+body.lobby .llista{background:#fff;color:var(--paper)}
+body.lobby .llista.triada{border-color:var(--paper)}
+body.lobby input{border:2px solid var(--paper)}
+body.lobby:is([data-pas=joc],[data-pas=lliure]) #menu,#targetes{display:none}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]){display:flex;flex-direction:column;align-items:center;padding-top:4vh}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) header{flex-direction:column;gap:1vh;border:0;padding:0;margin:0;text-align:center}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #logo{height:18vh}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) h1{font-size:10vh;line-height:1.1}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #info{display:none}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #config{align-self:center;justify-content:flex-start;margin-top:3vh}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,92vw);margin:0 auto;padding:8px;background:#fff;border:3px solid var(--paper);border-radius:999px;animation:entra .35s ease-out}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button{min-width:0;height:23vh;padding:8px;background:#fff;color:var(--paper);flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--font-titols,system-ui),sans-serif;font-weight:400;font-size:4.6vh;transition:background .25s,color .25s}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button::after{content:attr(data-d);font:700 2.6vh var(--font-text,system-ui),sans-serif}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button:is(:hover,:active,.tria){background:var(--paper);color:#fff}
+[data-pas=inici] #menu [data-v=inici],[data-pas=sol] #menu [data-v=sol],[data-pas=equip] #menu [data-v=equip]{display:flex!important}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #targetes{display:flex;justify-content:center;gap:1.3vw;margin-top:5vh;order:1}
+#targetes i{width:11.5vh;height:11.5vh;border-radius:10px;display:grid;place-items:center;font:400 2.8vh var(--font-titols,system-ui),sans-serif}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #peu{order:9;margin:auto 0 0;border:0;text-align:center}
+@keyframes entra{from{transform:translateX(120px);opacity:0}}
+@media (max-width:700px),(max-height:500px){
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) header{margin-top:56px}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #logo{height:88px}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) h1{font-size:40px}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu{width:100%}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button{height:120px;font-size:15px}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button::after{font-size:12px}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #targetes{gap:6px;margin-top:24px}
+#targetes i{width:40px;height:40px;font-size:10px;border-radius:6px}
+}
 </style>
 </head>
 <body>
@@ -307,6 +343,7 @@ body.tv:not(.mobil) .forat.triat{flex:0 0 104px;font-size:28px}
   </div>
   <button id="comenca">Que sone la música!</button>
 </div>
+<div id="targetes" aria-hidden="true"><i style="background:#2ed3c6;color:#1d1b4c;rotate:-6deg">1964</i><i style="background:#ff4f8b;color:#1d1b4c;rotate:3deg">1978</i><i style="background:#1d1b4c;color:#fff;rotate:-2deg">1985</i><i style="background:#ffd23f;color:#1d1b4c;rotate:5deg">?</i><i style="background:#ff6b6b;color:#1d1b4c;rotate:-4deg">1999</i><i style="background:#2ed3c6;color:#1d1b4c;rotate:2deg">2010</i><i style="background:#ff4f8b;color:#1d1b4c;rotate:-3deg">2021</i></div>
 <div id="inscripcio" hidden><input id="nom" maxlength="20" placeholder="Nom del vostre equip"><button id="inscriu">Inscriu l'equip</button></div>
 <div id="misteri" hidden>
   <div id="marc"><div id="vinil"></div><progress id="temps" max="30" value="0"></progress></div>
@@ -343,13 +380,15 @@ function idioma(l){
   $("#nom").placeholder=T("Nom del vostre equip");
   [0,1].forEach(n=>{$("#nom"+n).placeholder=T("Nom de l'equip");$("#nom"+n).parentNode.firstChild.textContent=T("Equip {0}",n+1);});
   pintaAjuda($("#ajuda div"),l,OBJECTIU);
-  for(const [sel,k] of [["#b_sol","Jugar sol"],["#b_equip","Jugar en equip"],["#b_diari","Repte diari"],["#b_lliure","Joc lliure"],["#b_normal","Joc normal"],["#b_rapid","Partida ràpida"],["#enrere","← Enrere"]]) posa(sel,k);
+  for(const [sel,k] of [["#b_sol","Individual"],["#b_equip","En equip"],["#b_diari","Repte diari"],["#b_lliure","Joc lliure"],["#b_normal","Joc normal"],["#b_rapid","Partida ràpida"],["#enrere","← Enrere"]]) posa(sel,k);
+  for(const [sel,d] of [["#b_sol","Jugar en mòbil"],["#b_equip","TV i dos mòbils"],["#b_diari","El mateix per a tothom"],["#b_lliure","Trieu la llista"],["#b_normal","Per torns"],["#b_rapid","Qui abans l'encerte"]]) $(sel).dataset.d=T(d);
   if($("#sala p").textContent) $("#sala p").textContent=textQR();
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);posaPeu(cfg(CONFIG.peu),T("Contacte"));
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
 }
 const OBJECTIU_RAPID=10;
+[["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
 let sonades=[], t_final=0, t_torn=0;
 const ESPERA=(CONFIG.espera||5)*1000; // segons abans de passar el torn
@@ -662,6 +701,10 @@ if(!SALA){
   $("#b_lliure").onclick=()=>pas("lliure");
   $("#b_normal").onclick=()=>{rapid=false;pas("joc");};
   $("#b_rapid").onclick=()=>{rapid=true;pas("joc");};
+  ["sol","equip","diari","lliure","normal","rapid"].forEach(k=>{
+    const b=$("#b_"+k), fer=b.onclick;
+    b.onclick=()=>{b.classList.add("tria");setTimeout(()=>{b.classList.remove("tria");b.blur();fer();},280);};
+  });
   $("#enrere").onclick=()=>{const x=document.body.dataset.pas;pas(x==="joc"?"equip":x==="lliure"?"sol":"inici");};
   $("#altra").onclick=()=>accio("seguent");
   $("#nova_llista").onclick=reinicia;
