@@ -359,7 +359,7 @@ body.mobil #ajuda_bt{width:46px;height:46px;padding:0;border:2px solid var(--pap
 <div id="misteri" hidden>
   <div id="marc"><div id="vinil"></div><progress id="temps" max="30" value="0"></progress></div>
   <div id="agafa">De quin any soc?</div>
-  <button id="sona">Escolta</button><button id="seguent" hidden>Cançó següent</button>
+  <button id="sona">Reprodueix</button><button id="seguent" hidden>Cançó següent</button>
 </div>
 <div id="linies"></div>
 <button id="veu_qr" hidden>Codi per als mòbils</button>
@@ -386,7 +386,7 @@ const textQR=()=>T("Escaneja per a jugar des del mòbil: {0}","").replace(/:\s*$
 function idioma(l){
   lang=l;document.documentElement.lang=l;
   const posa=(sel,clau,...a)=>{const e=$(sel);e.textContent=T(clau,...a);};
-  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","← Enrere"],["#tanca","Tanca"]]) posa(sel,k);
+  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Reprodueix"],["#veu_qr","Codi per als mòbils"],["#reinicia","← Enrere"],["#tanca","Tanca"]]) posa(sel,k);
   $("#llista").placeholder=T("Enllaç o número de la llista de Deezer (ha de ser pública)");
   $("#nom").placeholder=T("Nom del vostre equip");
   [0,1].forEach(n=>{$("#nom"+n).placeholder=T("Nom de l'equip");$("#nom"+n).parentNode.firstChild.textContent=T("Equip {0}",n+1);});
@@ -451,17 +451,29 @@ async function treu(){
   carregant=false;return c;
 }
 const AUTO=5000; // Escolta es prem sol
-let t_auto=0, fi_auto=0, triat=null, carregaSo=false, t_rotul=0;
+let t_auto=0, fi_auto=0, triat=null, carregaSo=false;
+I18N.es["Reprodueix"]="Reproducir";I18N.en["Reprodueix"]="Play";
+I18N.es["Prem Reprodueix en la pantalla principal."]="Pulsa Reproducir en la pantalla principal.";I18N.en["Prem Reprodueix en la pantalla principal."]="Press Play on the main screen.";
 I18N.es["Carregant…"]="Cargando…";I18N.en["Carregant…"]="Loading…";
 function atura_auto(){clearTimeout(t_auto);fi_auto=0;}
-const sonaAra=()=>audio.play().catch(()=>$("#info").textContent=T("Prem Escolta en la pantalla principal."));
+const sonaAra=()=>audio.play().catch(()=>$("#info").textContent=T("Prem Reprodueix en la pantalla principal."));
+// Resol quan el so ja es pot escoltar (o als 6 segons, per a no quedar-se penjat)
+function prest(a){
+  return new Promise(ok=>{
+    const fi=()=>{clearTimeout(t);a.removeEventListener("canplaythrough",fi);a.removeEventListener("error",fi);ok();};
+    const t=setTimeout(fi,6000);
+    a.addEventListener("canplaythrough",fi);a.addEventListener("error",fi);a.load();
+  });
+}
 async function nova(){
   atura_auto();
   error=null;fora=[false,false];colocada=true;text=T("Carregant la cançó…");audio.pause();carregaSo=true;envia();
-  actual=await treu();carregaSo=false;
+  actual=await treu();
+  if(actual){audio.src=actual.so;carregant=true;await prest(audio);carregant=false;}
+  carregaSo=false;
   if(!actual){acabat=true;const [a,b]=marca();
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
-  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";
+  else{sonades.push(actual);colocada=false;text="";
     fi_auto=Date.now()+AUTO;t_auto=setTimeout(()=>{fi_auto=0;if(!colocada&&!acabat) sonaAra();},AUTO);}
   envia();
 }
@@ -601,8 +613,7 @@ function pinta(v){
   $("#agafa").hidden=!obert;
   // «Carregant…» mentre arriba la cançó i mentre s'ompli el botó
   const b=$("#sona");b.hidden=!(obert||(meu&&v.carrega&&!v.acabat));b.disabled=!!v.carrega;
-  b.textContent=T(v.carrega||v.auto>0?"Carregant…":"Escolta");
-  clearTimeout(t_rotul);if(v.auto>0) t_rotul=setTimeout(()=>b.textContent=T("Escolta"),v.auto);
+  b.textContent=T(v.carrega?"Carregant…":"Reprodueix");
   if(!SALA&&(v.rapid||mobils[v.torn])) $("#agafa").hidden=true; // ja juguen des del mòbil
   $("#seguent").hidden=!v.acabat;
   $("#seguent").textContent=T(v.acabat?"Torna a jugar":"Passa el torn");

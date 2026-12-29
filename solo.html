@@ -77,7 +77,7 @@ const T=(k,...a)=>(I18N[lang]?.[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 for(const [k,v] of Object.entries(C.colors)) document.documentElement.style.setProperty("--"+k,v);
 $("h1").textContent=typeof C.titol==="object"?C.titol[lang]??C.titol.ca:C.titol;
 $("#diari").textContent=T("Repte diari");$("#lliure").textContent=T("Joc lliure");
-$("#sona").textContent=T("Escolta");$("#comparteix").textContent=T("Comparteix");$("#equips").textContent=T("Joc per equips");
+$("#sona").textContent=T("Reprodueix");$("#comparteix").textContent=T("Comparteix");$("#equips").textContent=T("Joc per equips");
 const LLISTA=C.diaria||C.llistes?.[0]?.id||C.llista, MAX=10, audio=new Audio();
 const dia=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 const desa=(k,v)=>{try{localStorage[k]=JSON.stringify(v);}catch(e){}};
@@ -134,13 +134,24 @@ async function seguent(){
   if(actual){audio.src=actual.so;compta();}
 }
 // Escolta s'omple i es prem sol als 5 segons
-let t_auto=0;
-I18N.es["Carregant…"]="Cargando…";I18N.en["Carregant…"]="Loading…";
-function rotul(carregant){$("#sona").textContent=T(carregant?"Carregant…":"Escolta");}
+let t_auto=0, canco=0;
+// Resol quan el so ja es pot escoltar (o als 6 segons, per a no quedar-se penjat)
+function prest(a){
+  return new Promise(ok=>{
+    const fi=()=>{clearTimeout(t);a.removeEventListener("canplaythrough",fi);a.removeEventListener("error",fi);ok();};
+    const t=setTimeout(fi,6000);
+    a.addEventListener("canplaythrough",fi);a.addEventListener("error",fi);a.load();
+  });
+}
+I18N.es["Reprodueix"]="Reproducir";I18N.en["Reprodueix"]="Play";I18N.es["Carregant…"]="Cargando…";I18N.en["Carregant…"]="Loading…";
+function rotul(carregant){$("#sona").textContent=T(carregant?"Carregant…":"Reprodueix");}
 function espera(){atura_auto();rotul(true);$("#sona").disabled=true;$("#sona").hidden=false;}
-function atura_auto(){clearTimeout(t_auto);$("#sona").classList.remove("omplint");$("#sona").disabled=false;rotul(false);}
-function compta(){
-  atura_auto();void $("#sona").offsetWidth;$("#sona").classList.add("omplint");rotul(true);
+function atura_auto(){canco++;clearTimeout(t_auto);$("#sona").classList.remove("omplint");$("#sona").disabled=false;rotul(false);}
+async function compta(){
+  espera();const esta=canco;
+  await prest(audio);
+  if(esta!==canco) return; // mentrestant ja han jugat o polsat
+  atura_auto();void $("#sona").offsetWidth;$("#sona").classList.add("omplint");
   t_auto=setTimeout(()=>{atura_auto();audio.play().catch(()=>{});},5000);
 }
 function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}

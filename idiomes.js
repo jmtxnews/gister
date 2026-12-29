@@ -37,7 +37,7 @@ const I18N = { es:{}, en:{} };
 ["Escolta, col·loca cada cançó per any i confirma amb un segon toc. Tens tres vides i deu cançons. El repte diari és igual per a tothom.","Escucha, coloca cada canción por año y confirma con un segundo toque. Tienes tres vidas y diez canciones. El reto diario es igual para todos.","Listen, place each song by year and tap again to confirm. You have three lives and ten songs. The daily challenge is the same for everyone."],
 ["Contacte","Contacto","Contact"],
 ["a0","Cómo se juega","How to play"],
-["a1","<b>Tu turno:</b> pulsa «Escuchar», elige dónde va la canción por año y confirma. El turno cambia solo.","<b>Your turn:</b> press “Listen”, choose where the song goes by year and confirm. The turn then passes on its own."],
+["a1","<b>Tu turno:</b> pulsa «Reproducir», elige dónde va la canción por año y confirma. El turno cambia solo.","<b>Your turn:</b> press “Play”, choose where the song goes by year and confirm. The turn then passes on its own."],
 ["a2","<b>Gana</b> quien llegue antes a {0} cartas.","<b>First to</b> {0} cards wins."]
 ].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 
@@ -52,7 +52,7 @@ const AJUDA={
   ],
   [
    "Jugar sol",
-   "Prem «Escolta» per a sentir o parar la cançó. Les cançons s'ordenen de dalt a baix: les més antigues dalt i les més noves baix. Toca «Col·loca ací» on creus que va i torna a tocar per a confirmar. Tens tres vides i deu cançons: cada errada et lleva una vida."
+   "Prem «Reprodueix» per a sentir o parar la cançó. Les cançons s'ordenen de dalt a baix: les més antigues dalt i les més noves baix. Toca «Col·loca ací» on creus que va i torna a tocar per a confirmar. Tens tres vides i deu cançons: cada errada et lleva una vida."
   ],
   [
    "Repte diari i joc lliure",
@@ -64,11 +64,11 @@ const AJUDA={
   ],
   [
    "Joc normal",
-   "Els equips juguen per torns i cada un té la seua línia. Prem «Escolta», tria el lloc (tocant-lo o arrossegant «De quin any soc?») i confirma. El torn canvia a soles. Guanya qui arriba abans a {0} cartes. Els mòbils són opcionals: també es pot jugar des de la pantalla gran."
+   "Els equips juguen per torns i cada un té la seua línia. Prem «Reprodueix», tria el lloc (tocant-lo o arrossegant «De quin any soc?») i confirma. El torn canvia a soles. Guanya qui arriba abans a {0} cartes. Els mòbils són opcionals: també es pot jugar des de la pantalla gran."
   ],
   [
    "Partida ràpida",
-   "Els dos equips escolten la mateixa cançó i compartixen la línia. Cal un mòbil per equip. Prem «Escolta» i el primer que la col·loca bé guanya un punt. Si un equip falla, ja no pot tornar a provar amb eixa cançó i l'altre té l'oportunitat. Si fallen els dos, es mostra l'any i es passa a la següent. Guanya qui arriba abans a 10 punts."
+   "Els dos equips escolten la mateixa cançó i compartixen la línia. Cal un mòbil per equip. Prem «Reprodueix» i el primer que la col·loca bé guanya un punt. Si un equip falla, ja no pot tornar a provar amb eixa cançó i l'altre té l'oportunitat. Si fallen els dos, es mostra l'any i es passa a la següent. Guanya qui arriba abans a 10 punts."
   ],
   [
    "La llista de cançons",
@@ -76,7 +76,7 @@ const AJUDA={
   ],
   [
    "Si alguna cosa falla",
-   "Si la música no sona, prem «Escolta» i comprova el volum. Si un mòbil es desconnecta, deixa la pàgina oberta i es tornarà a connectar. No tanques ni recarregues la pantalla gran, perquè es perdria la partida en equip."
+   "Si la música no sona, prem «Reprodueix» i comprova el volum. Si un mòbil es desconnecta, deixa la pàgina oberta i es tornarà a connectar. No tanques ni recarregues la pantalla gran, perquè es perdria la partida en equip."
   ]
  ],
  "es": [
@@ -86,7 +86,7 @@ const AJUDA={
   ],
   [
    "Jugar solo",
-   "Pulsa «Escuchar» para oír o parar la canción. Las canciones se ordenan de arriba abajo: las más antiguas arriba y las más nuevas abajo. Toca «Colocar aquí» donde creas que va y vuelve a tocar para confirmar. Tienes tres vidas y diez canciones: cada fallo te quita una vida."
+   "Pulsa «Reproducir» para oír o parar la canción. Las canciones se ordenan de arriba abajo: las más antiguas arriba y las más nuevas abajo. Toca «Colocar aquí» donde creas que va y vuelve a tocar para confirmar. Tienes tres vidas y diez canciones: cada fallo te quita una vida."
   ],
   [
    "Reto diario y juego libre",
@@ -98,11 +98,11 @@ const AJUDA={
   ],
   [
    "Juego normal",
-   "Los equipos juegan por turnos y cada uno tiene su línea. Pulsa «Escuchar», elige el sitio (tocándolo o arrastrando «¿De qué año soy?») y confirma. El turno cambia solo. Gana quien llegue antes a {0} cartas. Los móviles son opcionales: también se puede jugar desde la pantalla grande."
+   "Los equipos juegan por turnos y cada uno tiene su línea. Pulsa «Reproducir», elige el sitio (tocándolo o arrastrando «¿De qué año soy?») y confirma. El turno cambia solo. Gana quien llegue antes a {0} cartas. Los móviles son opcionales: también se puede jugar desde la pantalla grande."
   ],
   [
    "Partida rápida",
-   "Los dos equipos escuchan la misma canción y comparten la línea. Hace falta un móvil por equipo. Pulsa «Escuchar»: el primero que la coloca bien gana un punto. Si un equipo falla, ya no puede volver a probar con esa canción y el otro tiene su oportunidad. Si fallan los dos, se muestra el año y se pasa a la siguiente. Gana quien llegue antes a 10 puntos."
+   "Los dos equipos escuchan la misma canción y comparten la línea. Hace falta un móvil por equipo. Pulsa «Reproducir»: el primero que la coloca bien gana un punto. Si un equipo falla, ya no puede volver a probar con esa canción y el otro tiene su oportunidad. Si fallan los dos, se muestra el año y se pasa a la siguiente. Gana quien llegue antes a 10 puntos."
   ],
   [
    "La lista de canciones",
@@ -110,7 +110,7 @@ const AJUDA={
   ],
   [
    "Si algo falla",
-   "Si la música no suena, pulsa «Escuchar» y comprueba el volumen. Si un móvil se desconecta, deja la página abierta y volverá a conectarse. No cierres ni recargues la pantalla grande, porque se perdería la partida."
+   "Si la música no suena, pulsa «Reproducir» y comprueba el volumen. Si un móvil se desconecta, deja la página abierta y volverá a conectarse. No cierres ni recargues la pantalla grande, porque se perdería la partida."
   ]
  ],
  "en": [
@@ -120,7 +120,7 @@ const AJUDA={
   ],
   [
    "Playing solo",
-   "Press “Listen” to play or pause. Songs are sorted top to bottom: oldest at the top, newest at the bottom. Tap “Place here” where you think it goes, then tap again to confirm. You have three lives and ten songs; each miss costs a life."
+   "Press “Play” to play or pause. Songs are sorted top to bottom: oldest at the top, newest at the bottom. Tap “Place here” where you think it goes, then tap again to confirm. You have three lives and ten songs; each miss costs a life."
   ],
   [
    "Daily challenge and free play",
@@ -132,11 +132,11 @@ const AJUDA={
   ],
   [
    "Classic game",
-   "Teams take turns and each has its own line. Press “Listen”, choose the spot (tap it or drag “What year am I?”) and confirm. The turn passes on its own. First to {0} cards wins. Phones are optional: you can also play on the big screen."
+   "Teams take turns and each has its own line. Press “Play”, choose the spot (tap it or drag “What year am I?”) and confirm. The turn passes on its own. First to {0} cards wins. Phones are optional: you can also play on the big screen."
   ],
   [
    "Quick game",
-   "Both teams hear the same song and share one line. Each team needs a phone. Press “Listen”: the first to place it correctly scores a point. A team that misses can’t retry that song, so the other team gets a chance. If both miss, the year is shown and the next song follows. First to 10 points wins."
+   "Both teams hear the same song and share one line. Each team needs a phone. Press “Play”: the first to place it correctly scores a point. A team that misses can’t retry that song, so the other team gets a chance. If both miss, the year is shown and the next song follows. First to 10 points wins."
   ],
   [
    "The playlist",
@@ -144,7 +144,7 @@ const AJUDA={
   ],
   [
    "If something goes wrong",
-   "If there’s no sound, press “Listen” and check the volume. If a phone disconnects, keep the page open and it will reconnect. Don’t close or reload the big screen or the team game is lost."
+   "If there’s no sound, press “Play” and check the volume. If a phone disconnects, keep the page open and it will reconnect. Don’t close or reload the big screen or the team game is lost."
   ]
  ]
 };
