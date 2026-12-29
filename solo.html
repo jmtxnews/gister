@@ -48,13 +48,13 @@ body{padding-top:60px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700&display=swap">
 <style>
-body{--fons:#f4f3fb;--clar:#1d1b4c;--fosc:#fff;font-family:Nunito,system-ui,sans-serif}
-header h1{font-family:Bungee,system-ui,sans-serif;font-weight:400}
+body{font-family:var(--font-text),system-ui,sans-serif}
+header h1{font-family:var(--font-titols),system-ui,sans-serif;font-weight:400}
 a,.sentit,#final b{color:var(--clar)}
-#sona{background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat #fff;color:var(--clar);border:2px solid var(--clar)}
+#sona{background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat var(--targeta,#fff);color:var(--clar);border:2px solid var(--clar)}
 #comparteix,.forat.triat{color:var(--clar)}
-.carta{background:#fff;color:var(--clar);border:2px solid var(--clar)}
-#ajuda_bt{width:46px;height:46px;padding:0;background:#fff}
+.carta{background:var(--targeta,#fff);color:var(--clar);border:2px solid var(--clar)}
+#ajuda_bt{width:46px;height:46px;padding:0;background:var(--targeta,#fff)}
 </style>
 </head>
 <body>
@@ -73,12 +73,13 @@ a,.sentit,#final b{color:var(--clar)}
 <script>
 const $=s=>document.querySelector(s), C=CONFIG;
 let lang="ca";try{lang=localStorage.idioma||C.idioma||"ca";}catch(e){}
-const T=(k,...a)=>(I18N[lang]?.[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const T=(k,...a)=>(CONFIG.textos?.[k]?.[lang]??I18N[lang]?.[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+for(const [k,v] of Object.entries(C.fonts||{})){document.head.append(Object.assign(document.createElement("link"),{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family="+encodeURIComponent(v)+"&display=swap"}));document.documentElement.style.setProperty("--font-"+k,`"${v}"`);}
 for(const [k,v] of Object.entries(C.colors)) document.documentElement.style.setProperty("--"+k,v);
 $("h1").textContent=typeof C.titol==="object"?C.titol[lang]??C.titol.ca:C.titol;
 $("#diari").textContent=T("Repte diari");$("#lliure").textContent=T("Joc lliure");
 $("#sona").textContent=T("Reprodueix");$("#comparteix").textContent=T("Comparteix");$("#equips").textContent=T("Joc per equips");
-const LLISTA=C.diaria||C.llistes?.[0]?.id||C.llista, MAX=10, audio=new Audio();
+const LLISTA=C.diaria||C.llistes?.[0]?.id||C.llista, MAX=C.cancons||10, VIDES=C.vides||3, audio=new Audio();
 const dia=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 const desa=(k,v)=>{try{localStorage[k]=JSON.stringify(v);}catch(e){}};
 const llig=k=>{try{return JSON.parse(localStorage[k]);}catch(e){return null;}};
@@ -110,7 +111,7 @@ async function carta(){
   }
   return null;
 }
-const final=()=>p.marques.filter(m=>!m).length>=3||p.marques.length>=MAX;
+const final=()=>p.marques.filter(m=>!m).length>=VIDES||p.marques.length>=MAX;
 async function comenca(esDiari){
   if(ocupat) return;ocupat=true;diari=esDiari;$("#menu").hidden=true;$("#info").textContent=T("Carregant la llista…");espera();
   try{
@@ -152,13 +153,13 @@ async function compta(){
   await prest(audio);
   if(esta!==canco) return; // mentrestant ja han jugat o polsat
   atura_auto();void $("#sona").offsetWidth;$("#sona").classList.add("omplint");
-  t_auto=setTimeout(()=>{atura_auto();audio.play().catch(()=>{});},5000);
+  t_auto=setTimeout(()=>{atura_auto();audio.play().catch(()=>{});},(C.segonsCompte||5)*1000);
 }
 function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
 function pinta(text){
-  const punts=p.marques.filter(Boolean).length, vides=Math.max(0,3-p.marques.filter(m=>!m).length);
+  const punts=p.marques.filter(Boolean).length, vides=Math.max(0,VIDES-p.marques.filter(m=>!m).length);
   $("#info").textContent=text||(actual?T("De quin any soc?"):"");
-  $("#marcador").hidden=false;$("#punts").textContent=`${punts} / ${MAX}`;$("#vides").textContent="❤".repeat(vides)+"♡".repeat(3-vides);
+  $("#marcador").hidden=false;$("#punts").textContent=`${punts} / ${MAX}`;$("#vides").textContent="❤".repeat(vides)+"♡".repeat(VIDES-vides);
   $("#vinil").hidden=!actual;$("#final").hidden=!!actual||!!text;
   $("#final b").textContent=punts;$("#final p").textContent=p.marques.map(m=>m?"🟩":"🟥").join("");
   $("#sona").hidden=!actual;$("#comparteix").hidden=!!actual||!!text;
@@ -200,7 +201,7 @@ pintaAjuda($("#ajuda div"),lang,C.objectiu||10);
 $("#ajuda_bt").onclick=()=>$("#ajuda").hidden=false;$("#tanca").onclick=()=>$("#ajuda").hidden=true;
 audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
 posaPeu(typeof C.peu==="object"?C.peu[lang]??C.peu.ca:C.peu||"",T("Contacte"));
-document.querySelector('meta[name="theme-color"]').content="#f4f3fb";
+document.querySelector('meta[name="theme-color"]').content=CONFIG.colors.fons;
 // Partida lliure: la llista marcada en la primera pàgina
 let lliure=new URLSearchParams(location.search).get("llista");
 try{lliure=lliure||localStorage.llista;}catch(e){}

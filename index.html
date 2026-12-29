@@ -178,8 +178,8 @@ body.tv #temps{width:14vw}
 .equip.torn{border:6px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 30px var(--c)}
 .equip h2,.equip h2.torn{color:var(--c)}
 .equip progress{accent-color:var(--c)}
-#equips label:nth-child(1){border:3px solid #2ed3c6}
-#equips label:nth-child(2){border:3px solid #ff6b6b}
+#equips label:nth-child(1){border:3px solid var(--equip1)}
+#equips label:nth-child(2){border:3px solid var(--equip2)}
 body.tv:not(.lobby) #misteri{background:none;padding:0;gap:2vw}
 body.tv #vinil{width:15vh;height:15vh;border:4px solid var(--groc);background:repeating-radial-gradient(circle,#111026 0 5px,#3a3870 6px 7px)}
 body.tv #vinil::after{content:"?";left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:var(--groc);color:var(--tinta);display:grid;place-items:center;font-size:6vh;font-weight:900}
@@ -269,13 +269,12 @@ body.tv:not(.lobby) header{margin-top:40px}
 body.tv:not(.mobil) .forat.triat{flex:0 0 104px;font-size:28px}
 }
 /* Restyling: pantalla principal clara */
-body.lobby{--fons:#f4f3fb;--paper:#1d1b4c;--tinta:#fff}
-body.lobby #idiomes{top:12px;right:68px;background:#fff;border:2px solid var(--paper);border-radius:999px;padding:3px;gap:2px}
+body.lobby #idiomes{top:12px;right:68px;background:var(--targeta,#fff);border:2px solid var(--paper);border-radius:999px;padding:3px;gap:2px}
 body.lobby #idiomes button.sel{background:var(--paper);color:#fff;border-color:var(--paper)}
-body.lobby #ajuda_bt{display:block;position:fixed;top:12px;right:12px;z-index:11;width:46px;height:46px;margin:0;padding:0;background:#fff;color:var(--paper);border:2px solid var(--paper);font-size:20px}
+body.lobby #ajuda_bt{display:block;position:fixed;top:12px;right:12px;z-index:11;width:46px;height:46px;margin:0;padding:0;background:var(--targeta,#fff);color:var(--paper);border:2px solid var(--paper);font-size:20px}
 body.lobby #ajuda:not([hidden]){display:block;position:fixed;inset:0;z-index:40;overflow:auto;background:var(--fons);padding:24px;text-align:left}
 body.lobby #peu a{color:var(--paper)}
-body.lobby .llista{background:#fff;color:var(--paper)}
+body.lobby .llista{background:var(--targeta,#fff);color:var(--paper)}
 body.lobby .llista.triada{border-color:var(--paper)}
 body.lobby input{border:2px solid var(--paper)}
 body.lobby:is([data-pas=joc],[data-pas=lliure]) #menu,#targetes{display:none}
@@ -285,8 +284,8 @@ body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #logo{height:18vh}
 body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) h1{font-size:10vh;line-height:1.1}
 body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #info{display:none}
 body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #config{align-self:center;justify-content:flex-start;margin-top:3vh}
-body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,92vw);margin:0 auto;padding:8px;background:#fff;border:3px solid var(--paper);border-radius:999px;animation:entra .35s ease-out}
-body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button{min-width:0;height:23vh;padding:8px;background:#fff;color:var(--paper);flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--font-titols,system-ui),sans-serif;font-weight:400;font-size:4.6vh;transition:background .25s,color .25s}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,92vw);margin:0 auto;padding:8px;background:var(--targeta,#fff);border:3px solid var(--paper);border-radius:999px;animation:entra .35s ease-out}
+body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button{min-width:0;height:23vh;padding:8px;background:var(--targeta,#fff);color:var(--paper);flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--font-titols,system-ui),sans-serif;font-weight:400;font-size:4.6vh;transition:background .25s,color .25s}
 body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button::after{content:attr(data-d);font:700 2.6vh var(--font-text,system-ui),sans-serif}
 body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #menu button:is(:hover,:active,.tria){background:var(--paper);color:#fff}
 [data-pas=inici] #menu [data-v=inici],[data-pas=sol] #menu [data-v=sol],[data-pas=equip] #menu [data-v=equip]{display:flex!important}
@@ -305,16 +304,15 @@ body.tv.lobby:not([data-pas=joc]):not([data-pas=lliure]) #targetes{gap:6px;margi
 #targetes i{width:40px;height:40px;font-size:10px;border-radius:6px}
 }
 /* Colors clars també en la partida */
-body{--fons:#f4f3fb;--paper:#1d1b4c;--tinta:#fff}
 #peu a{color:var(--paper)}
 body #agafa,body .forat.triat{color:var(--paper)}
-body #sona{background:linear-gradient(var(--groc),var(--groc)) left/0% 100% no-repeat #fff;color:var(--paper);border:2px solid var(--paper)}
+body #sona{background:linear-gradient(var(--groc),var(--groc)) left/0% 100% no-repeat var(--targeta,#fff);color:var(--paper);border:2px solid var(--paper)}
 body .forat:hover,body .forat.damunt{border-color:var(--paper)}
 body .equip h2,body .equip h2.torn{color:var(--paper)}
 body.tv #vinil::after{color:var(--paper)}
-body.mobil .carta:not(.mal){background:#fff;color:var(--paper);border:2px solid var(--paper)}
+body.mobil .carta:not(.mal){background:var(--targeta,#fff);color:var(--paper);border:2px solid var(--paper)}
 body #final h2{color:var(--paper)}
-body.mobil #ajuda_bt{width:46px;height:46px;padding:0;border:2px solid var(--paper);background:#fff;color:var(--paper)}
+body.mobil #ajuda_bt{width:46px;height:46px;padding:0;border:2px solid var(--paper);background:var(--targeta,#fff);color:var(--paper)}
 /* Ajuda al costat de l'idioma: mateix lloc en totes les pantalles */
 body.lobby #idiomes{top:12px;right:12px;width:200px;height:46px;box-sizing:border-box;align-items:center;justify-content:space-between}
 body.lobby #idiomes button{font-size:16px;height:36px;padding:0 10px}
@@ -392,7 +390,7 @@ const mobils=[null,null];
 let noms=["",""], en_joc=false, error=null, errors=[0,0];
 let lang="ca";
 try{lang=localStorage.idioma||CONFIG.idioma||"ca";}catch(e){}
-const T=(k,...a)=>(I18N[lang]?.[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const T=(k,...a)=>(CONFIG.textos?.[k]?.[lang]??I18N[lang]?.[k]??k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 const cfg=x=>typeof x==="object"?x[lang]??x.ca:x||"";
 const textQR=()=>T("Escaneja per a jugar des del mòbil: {0}","").replace(/:\s*$/,"");
 function idioma(l){
@@ -408,11 +406,11 @@ function idioma(l){
   if($("#sala p").textContent) $("#sala p").textContent=textQR();
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);posaPeu(cfg(CONFIG.peu),T("Contacte"));
-  document.querySelector('meta[name="theme-color"]').content="#f4f3fb";
+  document.querySelector('meta[name="theme-color"]').content=CONFIG.colors.fons;
   $("#ajuda_bt").setAttribute("aria-label",T("? Ajuda"));
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
 }
-const OBJECTIU_RAPID=10;
+const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
 let sonades=[], t_final=0, t_torn=0;
@@ -462,7 +460,7 @@ async function treu(){
   }
   carregant=false;return c;
 }
-const AUTO=5000; // Escolta es prem sol
+const AUTO=(CONFIG.segonsCompte||5)*1000; // Escolta es prem sol
 let t_auto=0, fi_auto=0, triat=null, carregaSo=false;
 I18N.es["Reprodueix"]="Reproducir";I18N.en["Reprodueix"]="Play";
 I18N.es["Prem Reprodueix en la pantalla principal."]="Pulsa Reproducir en la pantalla principal.";I18N.en["Prem Reprodueix en la pantalla principal."]="Press Play on the main screen.";
@@ -619,7 +617,7 @@ function pinta(v){
   vista=v;
   const meu=v.rapid?!SALA||!v.fora[jo]:!SALA||v.torn===jo, obert=meu&&!v.colocada&&!v.acabat;
   if(!obert) triat=null;
-  const so=$("#sona");so.classList.toggle("omplint",v.auto>0);so.style.animationDelay=v.auto>0?`${v.auto-5000}ms`:"";
+  const so=$("#sona");so.classList.toggle("omplint",v.auto>0);so.style.animationDelay=v.auto>0?`${v.auto-AUTO}ms`:"";
   document.body.classList.toggle("rapid",!!v.rapid);
   $("#info").textContent=SALA?`${v.noms[jo]||T("Equip {0}",jo+1)}. ${v.text}`:v.text;
   $("#agafa").hidden=!obert;
@@ -637,7 +635,7 @@ function pinta(v){
     else if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
     const sec=document.createElement("section");sec.className="equip"+(v.rapid||n===v.torn?" torn":"");
-    sec.style.setProperty("--c",v.rapid?"#ffd23f":["#2ed3c6","#ff6b6b"][n]);sec.style.setProperty("--n",v.rapid?Math.ceil((linia.length+1)/2)+1:linia.length+1);sec.append(h,p,l);cont.append(sec);
+    sec.style.setProperty("--c",v.rapid?"var(--groc)":["var(--equip1)","var(--equip2)"][n]);sec.style.setProperty("--n",v.rapid?Math.ceil((linia.length+1)/2)+1:linia.length+1);sec.append(h,p,l);cont.append(sec);
     const forat=i=>{
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=SALA?T("Col·loca ací"):"+";
