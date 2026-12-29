@@ -251,6 +251,23 @@ body.lobby:not([data-pas=joc]) :is(#suggerides){justify-content:center}
 body.lobby[data-pas=lliure] #comenca{align-self:center}
 body.tv.rapid:not(.lobby) .linia{flex-wrap:wrap;row-gap:1vh}
 body.rapid progress{display:none}
+/* Botó enrere: mateix lloc en totes les pantalles */
+body.tv #enrere,body.tv:not(.lobby) #reinicia{position:fixed;top:12px;left:12px;right:auto;bottom:auto;z-index:20;margin:0;padding:8px 16px;font-size:max(16px,2.2vh);background:var(--fons);color:var(--paper);border:1px solid var(--paper)}
+body.tv[data-pas=inici] #enrere{display:none}
+body.tv header{padding-left:max(140px,18vh)}
+/* Escolta: barra de càrrega */
+#sona{background:linear-gradient(var(--groc),var(--groc)) left/0% 100% no-repeat var(--paper)}
+.omplint{animation:omple 5s linear}
+@keyframes omple{from{background-size:0% 100%}to{background-size:100% 100%}}
+/* Primer toc col·loca, segon toc confirma */
+body .forat.triat{background:var(--groc);color:var(--tinta);border-style:solid;border-color:var(--groc)}
+body.tv .forat.triat{flex-basis:min(12vw,19vh,calc(74vw / var(--n)));font-size:4vh}
+body.mobil .forat.triat{flex-basis:auto;height:auto;min-height:64px;font-size:1.1rem}
+@media (max-width:700px),(max-height:500px){
+body.tv header{padding-left:0}
+body.tv:not(.lobby) header{margin-top:40px}
+body.tv:not(.mobil) .forat.triat{flex:0 0 104px;font-size:28px}
+}
 </style>
 </head>
 <body>
@@ -299,7 +316,6 @@ body.rapid progress{display:none}
 <div id="linies"></div>
 <button id="veu_qr" hidden>Codi per als mòbils</button>
 <button id="reinicia" hidden>Torna a començar</button>
-<div id="confirma" hidden><span></span><button id="si">Sí</button><button id="no">No</button></div>
 <button id="ajuda_bt" aria-label="Ajuda">? Ajuda</button>
 <div id="ajuda" hidden><div></div><button id="tanca">Tanca</button></div>
 <div id="final" hidden><div id="confeti"></div><h2></h2><p></p><div id="sonades"></div>
@@ -322,7 +338,7 @@ const textQR=()=>T("Escaneja per a jugar des del mòbil: {0}","").replace(/:\s*$
 function idioma(l){
   lang=l;document.documentElement.lang=l;
   const posa=(sel,clau,...a)=>{const e=$(sel);e.textContent=T(clau,...a);};
-  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","Torna a començar"],["#si","Sí"],["#no","No"],["#ajuda_bt","? Ajuda"],["#tanca","Tanca"]]) posa(sel,k);
+  for(const [sel,k] of [["#comenca","Que sone la música!"],["#inscriu","Inscriu l'equip"],["#agafa","De quin any soc?"],["#sona","Escolta"],["#veu_qr","Codi per als mòbils"],["#reinicia","← Enrere"],["#ajuda_bt","? Ajuda"],["#tanca","Tanca"]]) posa(sel,k);
   $("#llista").placeholder=T("Enllaç o número de la llista de Deezer (ha de ser pública)");
   $("#nom").placeholder=T("Nom del vostre equip");
   [0,1].forEach(n=>{$("#nom"+n).placeholder=T("Nom de l'equip");$("#nom"+n).parentNode.firstChild.textContent=T("Equip {0}",n+1);});
@@ -382,12 +398,18 @@ async function treu(){
   }
   carregant=false;return c;
 }
+const AUTO=5000; // Escolta es prem sol
+let t_auto=0, fi_auto=0, triat=null;
+function atura_auto(){clearTimeout(t_auto);fi_auto=0;}
+const sonaAra=()=>audio.play().catch(()=>$("#info").textContent=T("Prem Escolta en la pantalla principal."));
 async function nova(){
+  atura_auto();
   error=null;fora=[false,false];colocada=true;text=T("Carregant la cançó…");audio.pause();envia();
   actual=await treu();
   if(!actual){acabat=true;const [a,b]=marca();
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
-  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";}
+  else{sonades.push(actual);colocada=false;audio.src=actual.so;text="";
+    fi_auto=Date.now()+AUTO;t_auto=setTimeout(()=>{fi_auto=0;if(!colocada&&!acabat) sonaAra();},AUTO);}
   envia();
 }
 const bo=(l,i)=>(i===0||l[i-1].any<=actual.any)&&(i===l.length||actual.any<=l[i].any);
@@ -406,11 +428,11 @@ function colloca(i,n){
       punts[n]++;l.splice(i,0,actual);text=`${T("Punt per a {0}!",nom(n))} ${can}`;
       if(punts[n]>=OBJECTIU_RAPID){acabat=true;text+=". "+T("Guanya {0}!",nom(n));}
     }
-    colocada=true;audio.pause();envia();
+    colocada=true;atura_auto();audio.pause();envia();
     if(!acabat) t_torn=setTimeout(nova,ESPERA);
     return;
   }
-  colocada=true;audio.pause();
+  colocada=true;atura_auto();audio.pause();
   text=`${T(be?"Correcte!":"Ui, no anava ahí!")} ${actual.titol}, ${actual.autor} (${actual.any})`;
   if(be) l.splice(i,0,actual);
   else{errors[torn]++;error={n:torn,i,c:actual};}
@@ -419,14 +441,17 @@ function colloca(i,n){
   if(!acabat) t_torn=setTimeout(()=>{torn=1-torn;nova();},ESPERA);
 }
 function accio(a,i,n=torn){
-  if(a==="sona"&&!colocada&&!acabat) audio.paused?audio.play().catch(()=>$("#info").textContent=T("Prem Escolta en la pantalla principal.")):audio.pause();
+  if(a==="sona"&&!colocada&&!acabat){
+    if(fi_auto){atura_auto();envia();}
+    audio.paused?sonaAra():audio.pause();
+  }
   if(a==="colloca") colloca(i,n);
   if(a==="seguent"&&!carregant){
     if(acabat) inici();
   }
 }
 function envia(){
-  const estat={lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora};
+  const estat={lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora,auto:fi_auto?Math.max(0,fi_auto-Date.now()):0};
   mobils.forEach((c,n)=>{
     if(!c) return;
     if(!linies) return c.send({jo:n,lang,noms,espera:true});
@@ -443,8 +468,8 @@ function registra(n,v){
 }
 function reinicia(){
   if(carregant) return;
-  clearTimeout(t_torn);audio.pause();linies=null;error=null;mostraFinal({});en_joc=false;
-  $("#linies").innerHTML="";$("#confirma").hidden=true;
+  atura_auto();triat=null;clearTimeout(t_torn);audio.pause();linies=null;error=null;mostraFinal({});en_joc=false;
+  $("#linies").innerHTML="";
   $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
   $("#config").hidden=$("#sala").hidden=false;
   document.body.classList.add("lobby");
@@ -452,16 +477,21 @@ function reinicia(){
   envia();
 }
 // Confirmació abans de col·locar
+function mostraTriat(){
+  document.querySelectorAll("#linies .forat").forEach(b=>{
+    const on=triat!==null&&+b.dataset.i===triat;
+    b.classList.toggle("triat",on);
+    b.textContent=on?(SALA?T("Toca una altra vegada per a confirmar"):"✓"):(SALA?T("Col·loca ací"):"+");
+  });
+}
 function demana(i){
-  $("#confirma span").textContent=T("La col·loquem ací?");$("#confirma").hidden=false;
-  if(!vista?.rapid){if(SALA) host.send({a:"mira",i}); else mira(i);}
-  $("#si").onclick=()=>{$("#confirma").hidden=true;fes("colloca",i);};
-  $("#no").onclick=()=>{$("#confirma").hidden=true;if(SALA) host.send({a:"mira",i:null}); else mira(null);};
+  if(triat===i){triat=null;mostraTriat();return fes("colloca",i);}
+  triat=i;mostraTriat();
+  if(SALA&&!vista?.rapid) host.send({a:"mira",i});
 }
 function mira(i){
-  document.querySelectorAll(".forat.damunt").forEach(f=>f.classList.remove("damunt"));
-  const f=document.querySelectorAll("#linies .linia")[torn]?.querySelector(`.forat[data-i="${+i}"]`);
-  if(i!==null&&f){f.classList.add("damunt");f.scrollIntoView({block:"nearest",behavior:"smooth"});}
+  triat=i;mostraTriat();
+  document.querySelector("#linies .forat.triat")?.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function creaSala(){
   const codi=Math.random().toString(36).slice(2,6);
@@ -511,7 +541,8 @@ const fes=(a,i)=>SALA?host.send({a,i}):accio(a,i);
 function pinta(v){
   vista=v;
   const meu=v.rapid?!SALA||!v.fora[jo]:!SALA||v.torn===jo, obert=meu&&!v.colocada&&!v.acabat;
-  if(!(v.rapid&&SALA&&obert)) $("#confirma").hidden=true;
+  if(!obert) triat=null;
+  const so=$("#sona");so.classList.toggle("omplint",v.auto>0);so.style.animationDelay=v.auto>0?`${v.auto-5000}ms`:"";
   document.body.classList.toggle("rapid",!!v.rapid);
   $("#info").textContent=SALA?`${v.noms[jo]||T("Equip {0}",jo+1)}. ${v.text}`:v.text;
   $("#agafa").hidden=$("#sona").hidden=!obert;
@@ -546,7 +577,7 @@ function pinta(v){
       };
       l.append(d);
     });
-    forat(linia.length);
+    forat(linia.length);mostraTriat();
     if(v.error&&v.error.n===n){ // la cançó fallada, on l'havien posada
       const x=document.createElement("div");x.className="carta mal";
       x.style.backgroundImage=`url("${v.error.c.portada}")`;
@@ -605,7 +636,7 @@ if(SALA){
       c.on("data",v=>{
         jo=v.jo;if(v.lang!==lang) idioma(v.lang);
         if(v.espera){
-          $("#misteri").hidden=$("#confirma").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";
+          $("#misteri").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";
           $("#info").textContent=v.noms[jo]?T("Inscrits: {0}. Espereu que comence la partida.",v.noms[jo]):T("Poseu nom al vostre equip.");return;}
         $("#inscripcio").hidden=true;$("#misteri").hidden=false;pinta(v);
       });
@@ -621,7 +652,8 @@ if(SALA){
   connecta();
 }
 if(!SALA){
-  pas("inici");
+  const q=new URLSearchParams(location.search).get("pas");
+  pas(q==="sol"||q==="lliure"?q:"inici");
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
   creaSala();
   const jugaSol=id=>location.href="solo.html?mode=lliure&llista="+id;
@@ -638,8 +670,8 @@ if(!SALA){
   let segur;
   const bot=$("#reinicia");
   bot.onclick=()=>{
-    if(!segur){bot.textContent=T("Segur? Torna a polsar");segur=setTimeout(()=>{segur=0;bot.textContent=T("Torna a començar");},4000);return;}
-    clearTimeout(segur);segur=0;bot.textContent=T("Torna a començar");reinicia();
+    if(!segur){bot.textContent=T("Segur? Torna a polsar");segur=setTimeout(()=>{segur=0;bot.textContent=T("← Enrere");},4000);return;}
+    clearTimeout(segur);segur=0;bot.textContent=T("← Enrere");reinicia();
   };
   // Llistes suggerides (config.js)
   (CONFIG.llistes||[]).forEach(async ll=>{

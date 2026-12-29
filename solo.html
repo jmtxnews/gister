@@ -39,9 +39,15 @@ header img{width:48px;height:48px}header h1{flex:1;font-size:1.5rem;margin:0}
 .sentit{font-weight:700;color:var(--accent);margin:8px 0}
 :focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){#vinil.gira{animation:none}}
+body{padding-top:60px}
+#enrere{position:fixed;top:12px;left:12px;z-index:8;margin:0;padding:8px 16px;font-size:max(16px,2.2vh);background:var(--fons);color:var(--clar);border:1px solid var(--clar)}
+#sona{background:linear-gradient(var(--accent),var(--accent)) left/0% 100% no-repeat var(--clar)}
+.omplint{animation:omple 5s linear}
+@keyframes omple{from{background-size:0% 100%}to{background-size:100% 100%}}
 </style>
 </head>
 <body>
+<button id="enrere"></button>
 <header><img src="logo.svg" alt=""><h1></h1><button id="ajuda_bt">?</button></header>
 <div id="ajuda" hidden><div></div><button id="tanca"></button></div>
 <div id="vinil" aria-hidden="true">?</div>
@@ -114,7 +120,14 @@ async function seguent(){
     p.pendent=abans; // si recarrega, torna la mateixa cançó
   }
   guarda();pinta();
-  if(actual){audio.src=actual.so;audio.play().catch(()=>{});}
+  if(actual){audio.src=actual.so;compta();}
+}
+// Escolta s'omple i es prem sol als 5 segons
+let t_auto=0;
+function atura_auto(){clearTimeout(t_auto);$("#sona").classList.remove("omplint");}
+function compta(){
+  atura_auto();void $("#sona").offsetWidth;$("#sona").classList.add("omplint");
+  t_auto=setTimeout(()=>{atura_auto();audio.play().catch(()=>{});},5000);
 }
 function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
 function pinta(text){
@@ -151,7 +164,7 @@ function pinta(text){
 }
 function colloca(i){
   const c=actual,l=p.linia, be=(i===0||l[i-1].any<=c.any)&&(i===l.length||c.any<=l[i].any);
-  audio.pause();p.marques.push(be?1:0);
+  atura_auto();audio.pause();p.marques.push(be?1:0);
   if(be) l.splice(i,0,c);
   if(diari) desa("repte2",p);
   pinta(`${T(be?"Correcte!":"Ui, no anava ahí!")} ${c.titol} (${c.any})`);
@@ -168,7 +181,17 @@ try{lliure=lliure||localStorage.llista;}catch(e){}
 lliure=lliure||LLISTA;
 $("#triada").textContent=(C.llistes||[]).find(l=>l.id===lliure)?.nom||"";
 $("#diari").onclick=()=>comenca(true);$("#lliure").onclick=()=>comenca(false);
-$("#sona").onclick=()=>audio.paused?audio.play():audio.pause();
+$("#sona").onclick=()=>{atura_auto();audio.paused?audio.play():audio.pause();};
+$("#enrere").textContent=T("← Enrere");
+let segur=0;
+$("#enrere").onclick=()=>{
+  // Una partida lliure a mitges es perd: demana confirmació
+  if(actual&&!diari&&!segur){
+    $("#enrere").textContent=T("Segur? Torna a polsar");
+    segur=setTimeout(()=>{segur=0;$("#enrere").textContent=T("← Enrere");},4000);return;
+  }
+  location.href="index.html?pas="+(diari===false?"lliure":"sol");
+};
 $("#comparteix").onclick=async()=>{
   // Repte diari: "compartir" de config.js. Partida lliure: "compartirLliure" (opcional)
   const msg=diari?C.compartir:C.compartirLliure||{
