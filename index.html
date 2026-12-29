@@ -315,6 +315,18 @@ body.tv #vinil::after{color:var(--paper)}
 body.mobil .carta:not(.mal){background:#fff;color:var(--paper);border:2px solid var(--paper)}
 body #final h2{color:var(--paper)}
 body.mobil #ajuda_bt{width:46px;height:46px;padding:0;border:2px solid var(--paper);background:#fff;color:var(--paper)}
+/* Ajuda al costat de l'idioma: mateix lloc en totes les pantalles */
+body.lobby #idiomes{top:12px;right:12px;width:200px;height:46px;box-sizing:border-box;align-items:center;justify-content:space-between}
+body.lobby #idiomes button{font-size:16px;height:36px;padding:0 10px}
+body.lobby #enrere{height:46px;width:max(120px,16vh);padding:0}
+body.lobby #ajuda_bt{top:12px;right:222px;left:auto}
+@media (max-width:700px),(max-height:500px){
+body.lobby #enrere{width:100px}
+body.lobby #idiomes{width:172px}
+body.lobby #idiomes button{font-size:14px;padding:0 7px}
+body.lobby #ajuda_bt{right:192px}
+body.tv.lobby[data-pas=joc] header{margin-top:56px}
+}
 </style>
 </head>
 <body>
