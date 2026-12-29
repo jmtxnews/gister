@@ -7,7 +7,7 @@ const CONFIG = {
   contacte: ["jmtx.news", "gmail.com"],
   logo: "logo.svg",          // "" per a no mostrar-ne
   favicon: "logo.svg?v=2",
-  pestanya: "Quin any sona? El joc de les cançons",
+  pestanya: "Gitster - El joc d'ordenar cançons",
   colors: {
     fons: "#1d1b4c",         // fons de la pàgina
     clar: "#ffffff",         // text, targetes i botons
