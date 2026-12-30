@@ -7,7 +7,7 @@
   <img src="captura.png" width="49%" alt="Pantalla de partida">
 </p>
  
-**[▶️ Juga · Juega · Play](https://jmtxnews.github.io/gitster/)**
+**[▶️ Juga · Juega · Play](https://jmtxnews.github.io/gister/)**
  
 [Valencià](#valencià) · [Castellano](#castellano) · [English](#english)
  

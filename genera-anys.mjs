@@ -5,7 +5,7 @@ const CONFIG = new Function(llig("config.js") + ";return CONFIG")();
 
 // MusicBrainz demana identificar qui fa les peticions
 const fetchNet = globalThis.fetch;
-globalThis.fetch = (url, o = {}) => fetchNet(url, { ...o, headers: { "User-Agent": "gitster/1.0 (https://github.com/jmtxnews/gitster)" } });
+globalThis.fetch = (url, o = {}) => fetchNet(url, { ...o, headers: { "User-Agent": "gister/1.0 (https://github.com/jmtxnews/gister)" } });
 const mb = new Function(llig("anys.js") + ";return { busca: anyOriginal, fallades: () => mbFallades, zero: () => mbFallades = 0 }")();
 
 const vell = llig("anys-llistes.js").match(/=\s*(\{[\s\S]*\})/);

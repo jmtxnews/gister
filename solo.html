@@ -6,8 +6,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gister · Quin any sona?">
 <meta property="og:description" content="Escolta, col·loca les cançons per any i supera el repte diari.">
-<meta property="og:url" content="https://jmtxnews.github.io/gitster/solo.html">
-<meta property="og:image" content="https://jmtxnews.github.io/gitster/logo.png">
+<meta property="og:url" content="https://jmtxnews.github.io/gister/solo.html">
+<meta property="og:image" content="https://jmtxnews.github.io/gister/logo.png">
 <meta property="og:image:width" content="300">
 <meta property="og:image:height" content="300">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -139,7 +139,9 @@ async function seguent(){
 }
 // Escolta s'omple i es prem sol als 5 segons
 for(const [ca,es,en] of [["Esta és la cançó que sona.\nDe quin any és?","Esta es la canción que suena.\n¿De qué año es?","This is the song playing.\nWhat year is it?"],["La teua línia del temps","Tu línea del tiempo","Your timeline"],["Abans de {0}","Antes de {0}","Before {0}"],["Després de {0}","Después de {0}","After {0}"]]){I18N.es[ca]=es;I18N.en[ca]=en;}
-let t_auto=0, canco=0;
+let t_auto=0, canco=0, sonat=false; // sonat: el navegador ja deixa reproduir
+I18N.es["Toca «Reprodueix» per a començar."]="Toca «Reproducir» para empezar.";
+I18N.en["Toca «Reprodueix» per a començar."]="Tap “Play” to start.";
 // Resol quan el so ja es pot escoltar (o als 6 segons, per a no quedar-se penjat)
 function prest(a){
   return new Promise(ok=>{
@@ -153,6 +155,8 @@ function rotul(carregant){$("#sona").textContent=T(carregant?"Carregant…":"Rep
 function espera(){atura_auto();rotul(true);$("#sona").disabled=true;$("#sona").hidden=false;}
 function atura_auto(){canco++;clearTimeout(t_auto);$("#sona").classList.remove("omplint");$("#sona").disabled=false;rotul(false);}
 async function compta(){
+  // iPhone no deixa sonar res sense un primer toc
+  if(!sonat){atura_auto();$("#info").textContent=T("Toca «Reprodueix» per a començar.");return;}
   espera();const esta=canco;
   await prest(audio);
   if(esta!==canco) return; // mentrestant ja han jugat o polsat
@@ -205,6 +209,10 @@ $("#ajuda_bt").setAttribute("aria-label",T("? Ajuda"));$("#tanca").textContent=T
 pintaAjuda($("#ajuda div"),lang,C.objectiu||10);
 $("#ajuda_bt").onclick=()=>$("#ajuda").hidden=false;$("#tanca").onclick=()=>$("#ajuda").hidden=true;
 audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
+audio.onplaying=()=>{
+  if(!sonat&&actual) $("#info").textContent=T("Esta és la cançó que sona.\nDe quin any és?");
+  sonat=true;
+};
 posaPeu(typeof C.peu==="object"?C.peu[lang]??C.peu.ca:C.peu||"",T("Contacte"));
 document.querySelector('meta[name="theme-color"]').content=CONFIG.colors.fons;
 // Partida lliure: la llista marcada en la primera pàgina
@@ -213,7 +221,7 @@ try{lliure=lliure||localStorage.llista;}catch(e){}
 lliure=lliure||LLISTA;
 $("#triada").textContent=(C.llistes||[]).find(l=>l.id===lliure)?.nom||"";
 $("#diari").onclick=()=>comenca(true);$("#lliure").onclick=()=>comenca(false);
-$("#sona").onclick=()=>{atura_auto();audio.paused?audio.play():audio.pause();};
+$("#sona").onclick=()=>{atura_auto();audio.paused?audio.play().catch(()=>{}):audio.pause();};
 $("#enrere").textContent=T("← Enrere");
 let segur=0;
 $("#enrere").onclick=()=>{
