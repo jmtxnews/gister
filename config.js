@@ -117,7 +117,7 @@ const CONFIG = {
   llistes: [                 // suggeriments: nom i número de llista pública
     // { nom: "Anys 80", id: "NUMERO_DE_LA_LLISTA" },
     { nom: "GISTER", id: "16167256163" },
-    { nom: "METAL", id: "16169623103" },
+    { nom: "ROCK", id: "16169623103" },
     { nom: "INDIE", id: "16169639983" },
     { nom: "CINEMA", id: "16169635163" },
   ],
