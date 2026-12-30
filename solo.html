@@ -45,6 +45,8 @@ body{padding-top:60px}
 .omplint{animation:omple 5s linear}
 @keyframes omple{from{background-size:0% 100%}to{background-size:100% 100%}}
 /* Colors clars, com la pantalla principal */
+#info{white-space:pre-line}
+h2{font-size:1rem;margin:14px 0 4px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700&display=swap">
 <style>
@@ -55,6 +57,7 @@ a,.sentit,#final b{color:var(--clar)}
 #comparteix,.forat.triat{color:var(--clar)}
 .carta{background:var(--targeta,#fff);color:var(--clar);border:2px solid var(--clar)}
 #ajuda_bt{width:46px;height:46px;padding:0;background:var(--targeta,#fff)}
+#info{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -135,6 +138,7 @@ async function seguent(){
   if(actual){audio.src=actual.so;compta();}
 }
 // Escolta s'omple i es prem sol als 5 segons
+for(const [ca,es,en] of [["Esta és la cançó que sona.\nDe quin any és?","Esta es la canción que suena.\n¿De qué año es?","This is the song playing.\nWhat year is it?"],["La teua línia del temps","Tu línea del tiempo","Your timeline"],["Abans de {0}","Antes de {0}","Before {0}"],["Després de {0}","Después de {0}","After {0}"]]){I18N.es[ca]=es;I18N.en[ca]=en;}
 let t_auto=0, canco=0;
 // Resol quan el so ja es pot escoltar (o als 6 segons, per a no quedar-se penjat)
 function prest(a){
@@ -158,7 +162,7 @@ async function compta(){
 function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
 function pinta(text){
   const punts=p.marques.filter(Boolean).length, vides=Math.max(0,VIDES-p.marques.filter(m=>!m).length);
-  $("#info").textContent=text||(actual?T("De quin any soc?"):"");
+  $("#info").textContent=text||(actual?T("Esta és la cançó que sona.\nDe quin any és?"):"");
   $("#marcador").hidden=false;$("#punts").textContent=`${punts} / ${MAX}`;$("#vides").textContent="❤".repeat(vides)+"♡".repeat(VIDES-vides);
   $("#vinil").hidden=!actual;$("#final").hidden=!!actual||!!text;
   $("#final b").textContent=punts;$("#final p").textContent=p.marques.map(m=>m?"🟩":"🟥").join("");
@@ -168,25 +172,26 @@ function pinta(text){
     $("#menu").hidden=false;
   }
   const l=$("#linia");l.innerHTML="";
+  // Només en la primera tirada els buits diuen «Abans de» i «Després de»
+  const primera=!p.marques.length&&p.linia.length===1;
+  const lloc=i=>primera?T(i?"Després de {0}":"Abans de {0}",p.linia[0].any):T("Col·loca ací");
+  if(actual&&!text) l.append(Object.assign(document.createElement("h2"),{textContent:T("La teua línia del temps")}));
   const forat=i=>{
     if(!actual||text) return;
-    const b=document.createElement("button");b.className="forat";b.textContent=T("Col·loca ací");
+    const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=lloc(i);
     b.onclick=()=>{ // primer toc: triar; segon toc: confirmar
       if(b.classList.contains("triat")) return colloca(i);
-      l.querySelectorAll(".triat").forEach(x=>{x.classList.remove("triat");x.textContent=T("Col·loca ací");});
+      l.querySelectorAll(".triat").forEach(x=>{x.classList.remove("triat");x.textContent=lloc(+x.dataset.i);});
       b.classList.add("triat");b.textContent=T("Toca una altra vegada per a confirmar");
     };
     l.append(b);
   };
-  const sentit=k=>{const e=document.createElement("p");e.className="sentit";e.textContent=T(k);l.append(e);};
-  sentit("▲ Més antigues");
   p.linia.forEach((c,i)=>{
     forat(i);
     const d=document.createElement("div"),img=document.createElement("img"),s=document.createElement("span");
     d.className="carta";img.src=c.portada;img.alt="";s.textContent=`${c.any} · ${c.titol} (${c.autor})`;d.append(img,s);l.append(d);
   });
   forat(p.linia.length);
-  sentit("▼ Més noves");
 }
 function colloca(i){
   const c=actual,l=p.linia, be=(i===0||l[i-1].any<=c.any)&&(i===l.length||c.any<=l[i].any);

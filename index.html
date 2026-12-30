@@ -410,6 +410,7 @@ function idioma(l){
   $("#ajuda_bt").setAttribute("aria-label",T("? Ajuda"));
   document.querySelectorAll("#idiomes button").forEach(b=>b.classList.toggle("sel",b.dataset.l===l));
 }
+[["Abans de {0}","Antes de {0}","Before {0}"],["Després de {0}","Después de {0}","After {0}"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
@@ -556,7 +557,7 @@ function mostraTriat(){
   document.querySelectorAll("#linies .forat").forEach(b=>{
     const on=triat!==null&&+b.dataset.i===triat;
     b.classList.toggle("triat",on);
-    b.textContent=on?(SALA?T("Toca una altra vegada per a confirmar"):"✓"):(SALA?T("Col·loca ací"):"+");
+    b.textContent=on?(SALA?T("Toca una altra vegada per a confirmar"):"✓"):(SALA?b.dataset.text||T("Col·loca ací"):"+");
   });
 }
 function demana(i){
@@ -639,6 +640,8 @@ function pinta(v){
     const forat=i=>{
       if(!actiu) return;
       const b=document.createElement("button");b.className="forat";b.dataset.i=i;b.textContent=SALA?T("Col·loca ací"):"+";
+      // primera tirada de l'equip: «Abans de» i «Després de»
+      if(SALA&&linia.length===1&&!v.errors[n]){b.dataset.text=T(i?"Després de {0}":"Abans de {0}",linia[0].any);b.textContent=b.dataset.text;}
       b.onclick=()=>demana(i);l.append(b);
     };
     linia.forEach((c,i)=>{
