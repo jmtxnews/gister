@@ -13,7 +13,7 @@
 <title>Quin any sona?</title>
 <link rel="icon" id="favicon">
 <script src="config.js"></script>
-<script src="idiomes.js"></script><script src="peu.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
+<script src="idiomes.js"></script><script src="peu.js"></script><script src="comu.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
 <style>
 :root{--fons:#1d1b4c;--paper:#fff;--tinta:#1d1b4c;--groc:#ffd23f;--rosa:#ff4f8b;--verd:#3ddc97}
 *{box-sizing:border-box}
@@ -372,7 +372,7 @@ body.tv.lobby[data-pas=joc] header{margin-top:56px}
 <div id="ajuda" hidden><div></div><button id="tanca">Tanca</button></div>
 <div id="final" hidden><div id="confeti"></div><h2></h2><p></p><div id="sonades"></div>
   <button id="altra"></button><button id="nova_llista"></button></div>
-<div id="sala"><p></p><div id="qr"></div></div>
+<div id="sala"><p></p><div id="qr"></div><button id="reintenta" hidden></button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -397,7 +397,7 @@ function idioma(l){
   pintaAjuda($("#ajuda div"),l,OBJECTIU);
   for(const [sel,k] of [["#b_sol","Individual"],["#b_equip","En equip"],["#b_diari","Repte diari"],["#b_lliure","Joc lliure"],["#b_normal","Joc normal"],["#b_rapid","Partida ràpida"],["#enrere","← Enrere"]]) posa(sel,k);
   for(const [sel,d] of [["#b_sol","Jugar en mòbil"],["#b_equip","TV i dos mòbils"],["#b_diari","El mateix per a tothom"],["#b_lliure","Trieu la llista"],["#b_normal","Per torns"],["#b_rapid","Qui abans l'encerte"]]) $(sel).dataset.d=T(d);
-  if($("#sala p").textContent) $("#sala p").textContent=textQR();
+  pintaSala();
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);posaPeu(cfg(CONFIG.peu),T("Contacte"));
   document.querySelector('meta[name="theme-color"]').content=CONFIG.colors.fons;
@@ -408,7 +408,10 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
+[["Esta sala ja té dos mòbils.","Esta sala ya tiene dos móviles.","This room already has two phones."],["Torna a provar","Volver a probar","Try again"],["Preparant el codi…","Preparando el código…","Creating the code…"],["No he pogut crear el codi. Reviseu la connexió.","No he podido crear el código. Revisad la conexión.","Couldn't create the code. Check your connection."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 let sonades=[], t_final=0, t_torn=0;
+let partida=0; // canvia en tornar arrere: les càrregues anteriors s'abandonen
+const usades=new Set(); // cançons ja tretes des que s'ha obert la pàgina
 const ESPERA=(CONFIG.espera||5)*1000; // segons abans de passar el torn
 const actor=()=>torn;
 let rapid=false, punts=[0,0], fora=[false,false];
@@ -437,22 +440,29 @@ function deezer(cami){
 // ---------- Pantalla principal ----------
 async function inici(){
   if(carregant) return;
-  clearTimeout(t_torn);linies=null;pila=[...pistes].sort(()=>Math.random()-.5);
+  clearTimeout(t_torn);linies=null;
+  const g=partida;
+  let resta=pistes.filter(id=>!usades.has(id));
+  if(resta.length<OBJECTIU*3){pistes.forEach(id=>usades.delete(id));resta=[...pistes];} // queden poques: tornem a començar
+  pila=barreja(resta,String(Math.random()));
   const a=await treu(), b=rapid?a:await treu();
+  if(g!==partida) return;
   if(!a||!b){$("#info").textContent=T("No he pogut carregar prou cançons.");$("#config").hidden=false;return;}
   linies=rapid?[[a]]:[[a],[b]];sonades=rapid?[a]:[a,b];punts=[0,0];errors=[0,0];torn=0;acabat=false;nova();
 }
 // Trau la següent cançó amb fragment i any (l'enllaç caduca, per això es demana ara)
 async function treu(){
-  carregant=true;let errades=0,c=null;
-  while(!c&&pila.length&&errades<3){
+  carregant=true;let errades=0,c=null;const g=partida;
+  while(!c&&g===partida&&pila.length&&errades<3){
     try{
-      const t=await deezer("track/"+pila.pop());
+      const id=pila.pop();usades.add(id);
+      const t=await deezer("track/"+id);
       const titol=t.title.replace(/\s*[([].*?[)\]]|\s+-\s+.*remaster.*$/gi,"").trim();
       const any=ANYS[titol]||(t.id in ANYS_PISTA?ANYS_PISTA[t.id]:await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date)));
-      if(t.preview&&any) c={titol,any,autor:t.artist.name,portada:t.album.cover_medium,so:t.preview,video:VIDEOS[titol]};
+      if(t.preview&&any) c={id,titol,any,autor:t.artist.name,portada:t.album.cover_medium,so:t.preview,video:VIDEOS[titol]};
     }catch(e){errades++;}
   }
+  if(g!==partida) return null;
   carregant=false;return c;
 }
 const AUTO=(CONFIG.segonsCompte||5)*1000; // Escolta es prem sol
@@ -473,8 +483,10 @@ function prest(a){
 async function nova(){
   atura_auto();
   error=null;fora=[false,false];colocada=true;text=T("Carregant la cançó…");audio.pause();carregaSo=true;envia();
-  actual=await treu();
-  if(actual){audio.src=actual.so;carregant=true;await prest(audio);carregant=false;}
+  const g=partida, c=await treu();
+  if(g!==partida) return;
+  actual=c;
+  if(actual){audio.src=actual.so;carregant=true;await prest(audio);if(g!==partida) return;carregant=false;}
   carregaSo=false;
   if(!actual){acabat=true;const [a,b]=marca();
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
@@ -522,7 +534,38 @@ function accio(a,i,n=torn,mobil=false){
     if(acabat) inici();
   }
 }
+// ---------- Recàrrega de la tele: es guarda en esta pestanya ----------
+let codi_sala="";
+function desa(){
+  if(SALA) return;
+  try{sessionStorage.qa_tele=JSON.stringify({codi:codi_sala,ids,noms,rapid,pas:document.body.dataset.pas,usades:[...usades],
+    joc:linies?{pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades,carrega:carregaSo}:null});}catch(e){}
+}
+function guardat(){
+  // només si es recarrega o es torna arrere, no si s'entra de nou
+  if(performance.getEntriesByType("navigation")[0]?.type==="navigate") return null;
+  try{return JSON.parse(sessionStorage.qa_tele);}catch(e){return null;}
+}
+async function represa(v){
+  v.ids.forEach((x,n)=>ids[n]=x);v.noms.forEach((x,n)=>{noms[n]=x;$("#nom"+n).value=x;});
+  rapid=v.rapid;v.usades.forEach(x=>usades.add(x));
+  pas(v.pas||"inici");
+  const j=v.joc;
+  if(!j) return;
+  ({pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades}=j);
+  en_joc=true;document.body.classList.remove("lobby");
+  $("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=false;
+  if(acabat) return envia();
+  // recàrrega entre dos cançons: es passa a la següent
+  if(j.carrega||colocada){if(!j.carrega&&!rapid) torn=1-torn;return nova();}
+  // mateixa cançó: cal demanar un enllaç nou perquè l'antic caduca
+  const g=partida;carregant=true;envia();
+  try{const t=await deezer("track/"+actual.id);if(t.preview) actual.so=t.preview;}catch(e){}
+  if(g!==partida) return;
+  audio.src=actual.so;carregant=false;
+}
 function envia(){
+  desa();
   const estat={lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora,carrega:carregaSo,auto:fi_auto?Math.max(0,fi_auto-Date.now()):0};
   mobils.forEach((c,n)=>{
     if(!c) return;
@@ -539,7 +582,7 @@ function registra(n,v){
   noms[n]=String(v||"").trim().slice(0,20);$("#nom"+n).value=noms[n];envia();
 }
 function reinicia(){
-  if(carregant) return;
+  partida++;carregant=false;carregaSo=false;
   atura_auto();triat=null;clearTimeout(t_torn);audio.pause();linies=null;error=null;mostraFinal({});en_joc=false;
   $("#linies").innerHTML="";
   $("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=true;
@@ -565,13 +608,32 @@ function mira(i){
   triat=i;mostraTriat();
   document.querySelector("#linies .forat.triat")?.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
-function creaSala(){
-  const codi=Math.random().toString(36).slice(2,6);
-  const peer=new Peer(PREFIX+codi);
+let peer_tv=null, t_sala=0, estat_sala="";
+function pintaSala(){
+  if(!estat_sala) return;
+  $("#sala p").textContent=estat_sala==="ok"?textQR():T(estat_sala==="err"?"No he pogut crear el codi. Reviseu la connexió.":"Preparant el codi…");
+  const b=$("#reintenta");b.hidden=estat_sala!=="err";b.textContent=T("Torna a provar");
+}
+const sala=x=>{estat_sala=x;pintaSala();};
+function creaSala(codi=Math.random().toString(36).slice(2,6),intents=0){
+  codi_sala=codi;clearTimeout(t_sala);peer_tv?.destroy();peer_tv=null;$("#qr").innerHTML="";sala("prep");
+  let peer, obert=false, fallat=false;
+  // després d'una recàrrega el codi pot tardar uns segons a quedar lliure
+  const falla=()=>{
+    if(peer!==peer_tv||obert||fallat) return;
+    fallat=true;clearTimeout(t_sala);
+    if(intents>0) t_sala=setTimeout(()=>creaSala(codi,intents-1),3000);else sala("err");
+  };
+  try{peer=peer_tv=new Peer(PREFIX+codi);}catch(e){return sala("err");}
+  t_sala=setTimeout(falla,10000);
+  peer.on("error",falla);
+  // si es perd el servidor, es reconnecta amb el mateix codi
+  peer.on("disconnected",()=>setTimeout(()=>{if(obert&&!peer.destroyed&&peer.disconnected) peer.reconnect();},2000));
   peer.on("open",()=>{
+    clearTimeout(t_sala);obert=true;
     const url=location.origin+location.pathname+"?sala="+codi;
-    $("#sala p").textContent=textQR();
-    new QRCode($("#qr"),{text:url,width:400,height:400});
+    try{$("#qr").innerHTML="";new QRCode($("#qr"),{text:url,width:400,height:400});sala("ok");}
+    catch(e){obert=false;sala("err");}
   });
   peer.on("connection",c=>c.on("open",()=>{
     let n=-1;
@@ -580,7 +642,7 @@ function creaSala(){
         n=ids.indexOf(d.id);
         if(n<0) n=ids.indexOf(null);
         if(n<0) n=mobils.indexOf(null); // un altre mòbil ocupa un lloc lliure
-        if(n<0) return c.close();
+        if(n<0){c.send({plena:true});return setTimeout(()=>c.close(),1000);}
         ids[n]=d.id;mobils[n]=c;lobby();return envia();
       }
       if(n<0||mobils[n]!==c) return;
@@ -696,21 +758,30 @@ document.querySelectorAll("#idiomes button").forEach(b=>b.onclick=()=>{
 if(SALA){
   document.body.classList.add("mobil");$("#info").textContent=T("Connectant…");
   $("#agafa").hidden=$("#sona").hidden=true;
-  let id=Math.random().toString(36).slice(2), peer, espera=0;
+  let id=Math.random().toString(36).slice(2), peer, espera=0, plena=false;
+  const bot_ple=Object.assign(document.createElement("button"),{hidden:true,onclick:()=>connecta()});
+  $("#inscripcio").after(bot_ple);
   try{id=localStorage.qa_id||(localStorage.qa_id=id);}catch(e){}
   // La pantalla del mòbil no s'apaga mentre es juga
   const desperta=()=>navigator.wakeLock?.request("screen").catch(()=>{});
   const torna=()=>{
+    if(plena) return;
     $("#info").textContent=T("Reconnectant…");
     if(!espera) espera=setTimeout(()=>{espera=0;connecta();},2000);
   };
   function connecta(){
+    plena=false;bot_ple.hidden=true;
     peer?.destroy();
     const p=peer=new Peer();
     p.on("open",()=>{
       const c=host=p.connect(PREFIX+SALA,{reliable:true});
       c.on("open",()=>{c.send({a:"hola",id});desperta();});
       c.on("data",v=>{
+        if(v.plena){
+          plena=true;$("#misteri").hidden=$("#inscripcio").hidden=true;$("#linies").innerHTML="";
+          $("#info").textContent=T("Esta sala ja té dos mòbils.");
+          bot_ple.textContent=T("Torna a provar");bot_ple.hidden=false;return;
+        }
         jo=v.jo;if(v.lang!==lang) idioma(v.lang);
         if(v.espera){
           $("#misteri").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";
@@ -732,7 +803,13 @@ if(!SALA){
   const q=new URLSearchParams(location.search).get("pas");
   pas(q==="sol"||q==="lliure"?q:"inici");
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
-  creaSala();
+  const v=guardat();
+  if(v?.codi){creaSala(v.codi,10);represa(v);}else creaSala();
+  // en eixir de la pàgina s'avisa els mòbils i s'allibera el codi
+  addEventListener("pagehide",()=>{desa();peer_tv?.destroy();});
+  addEventListener("pageshow",e=>{if(e.persisted) location.reload();});
+  // si les biblioteques no s'han carregat, cal recarregar la pàgina
+  $("#reintenta").onclick=()=>window.Peer&&window.QRCode?creaSala(codi_sala||undefined):location.reload();
   const jugaSol=id=>location.href="solo.html?mode=lliure&llista="+id;
   $("#b_sol").onclick=()=>pas("sol");$("#b_equip").onclick=()=>pas("equip");
   $("#b_diari").onclick=()=>location.href="solo.html?mode=diari";
@@ -743,7 +820,7 @@ if(!SALA){
     const b=$("#b_"+k), fer=b.onclick;
     b.onclick=()=>{b.classList.add("tria");setTimeout(()=>{b.classList.remove("tria");b.blur();fer();},280);};
   });
-  $("#enrere").onclick=()=>{const x=document.body.dataset.pas;pas(x==="joc"?"equip":x==="lliure"?"sol":"inici");};
+  $("#enrere").onclick=()=>{partida++;en_joc=false;carregant=false;const x=document.body.dataset.pas;pas(x==="joc"?"equip":x==="lliure"?"sol":"inici");};
   $("#altra").onclick=()=>accio("seguent");
   $("#nova_llista").onclick=reinicia;
   audio.ontimeupdate=()=>$("#temps").value=audio.currentTime;
@@ -773,13 +850,17 @@ if(!SALA){
     en_joc=true;$("#info").textContent=T("Carregant la llista…");
     // desbloqueja l'àudio amb el clic de l'usuari
     audio.play().catch(()=>{});
+    const g=partida;
     try{
-      pistes=(await deezer(`playlist/${id}/tracks?limit=500`)).data.map(t=>t.id);
+      const d=await deezer(`playlist/${id}/tracks?limit=500`);
+      if(g!==partida) return;
+      pistes=d.data.map(t=>t.id);
       try{localStorage.llista=id;}catch(e){}
       document.body.classList.remove("lobby");$("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=false;
       await inici();
+      if(g!==partida) return;
       if(!linies){document.body.classList.add("lobby");$("#misteri").hidden=true;$("#sala").hidden=false;en_joc=false;}
-    }catch(e){en_joc=false;$("#info").textContent=T("No he pogut obrir la llista: {0}",e.message);}
+    }catch(e){if(g!==partida) return;en_joc=false;$("#info").textContent=T("No he pogut obrir la llista: {0}",e.message);}
   };
 }
 </script>

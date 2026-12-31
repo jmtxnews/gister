@@ -11,7 +11,7 @@
 <meta property="og:image:width" content="200">
 <meta property="og:image:height" content="200">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
-<script src="config.js"></script><script src="idiomes.js"></script><script src="peu.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
+<script src="config.js"></script><script src="idiomes.js"></script><script src="peu.js"></script><script src="comu.js"></script><script src="anys.js"></script><script src="anys-llistes.js"></script>
 <style>
 body{margin:0 auto;max-width:460px;padding:16px;text-align:center;font-family:system-ui,sans-serif;background:var(--fons);color:var(--clar)}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;margin:6px;background:var(--clar);color:var(--fosc)}
@@ -98,16 +98,18 @@ function deezer(cami){
     document.body.append(el);
   });
 }
-// Barreja amb llavor: el mateix dia dona el mateix orde a tothom
-function barreja(llista,text){
-  let h=[...text].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7);
-  const atzar=()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296;};
-  for(let i=llista.length-1;i>0;i--){const j=Math.floor(atzar()*(i+1));[llista[i],llista[j]]=[llista[j],llista[i]];}
-  return llista;
-}
 async function carta(){
+  let errades=0;
   while(p.i<p.ids.length){
-    const t=await deezer("track/"+p.ids[p.i]);p.i++;
+    let t;
+    try{
+      t=await deezer("track/"+p.ids[p.i]).catch(()=>deezer("track/"+p.ids[p.i]));
+      errades=0;
+    }catch(e){
+      if(++errades>=3) throw e; // tres seguides: és la connexió
+      p.i++;continue;
+    }
+    p.i++;
     const titol=t.title.replace(/\s*[([].*?[)\]]|\s+-\s+.*remaster.*$/gi,"").trim();
     const any=C.anys?.[titol]||(t.id in ANYS_PISTA?ANYS_PISTA[t.id]:await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date)));
     if(t.preview&&any) return {titol,any,autor:t.artist.name,portada:t.album.cover_small,so:t.preview};
