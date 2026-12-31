@@ -872,8 +872,12 @@ if(!SALA){
     const b=document.createElement("button"), img=document.createElement("img"), t=document.createElement("span");
     b.className="llista";img.alt="";t.textContent=ll.nom;b.append(img,t);$("#suggerides").append(b);
     fitxes[i]=b;
-    // tocar una del costat la porta al centre; en joc lliure, tocar la del centre comença
-    b.onclick=()=>{const alCentre=i===centre;tria(i);if(alCentre&&document.body.dataset.pas==="lliure") jugaSol(ll.id);};
+    // tocar una del costat la porta al centre; tocar la del centre comença la partida
+    b.onclick=()=>{
+      const alCentre=i===centre;tria(i);
+      if(!alCentre) return;
+      document.body.dataset.pas==="lliure"?jugaSol(ll.id):$("#comenca").click();
+    };
     try{img.src=(await deezer("playlist/"+ll.id)).picture_medium;}catch(e){img.hidden=true;}
   });
   if(fitxes.length>1){
