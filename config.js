@@ -130,7 +130,25 @@ const CONFIG = {
     en: "I got {encerts} songs right in the {data} challenge. Can you beat me?"
   },       //missatge en compartir
   // correccions d'anys: "Títol": any
-  anys: { "Take On Me": 1984, "Kijk Eens In De Poppetjes Van Mijn Ogen": 1951, "Waka Waka": 2010, "Surf City": 1963, "All I Have To Do Is Dream": 1984, "Of All Living Creatures, Why a Human Being?": 2009, "F.D.A.C.": 2017, "Revelación": 2019, "Enter Sandman": 1991, "Drink Up Me Hearties Yo Ho": 2007, "Carmina Burana/O Fortuna": 1981, "The Lord Of The Rings - Main Theme": 2001, "The Longest Day": 1962, "Back To The Future: Back To The Future": 1985, "Becoming one of 'The People' Becoming one with Neytiri": 2009, "Overture/And All That Jazz": 2002, "Axel F's Theme": 1984, "Somewhere in Time": 1980, "Amarcord": 1973, "Otto E Mezzo - 8 E Mezzo - Achteinhalb": 1963, "Psycho - Suite": 1960, "Diamonds Are A Girl's Best Friend": 1953, "$165 Million + Interest The Round Up": 2004, "Act I: Maria": 1961, "Adagio for Strings, Op. 11a": 1986, "The English Patient": 1996, "Fairytale": 2001, "Fame": 1980, "Black Suits Comin'": 2002, "Nocturne, B. 49: Lento con gran espressione in C-Sharp Minor": 2002, "Mad World": 2001, "Apollo 13": 1995, "Minor Swing": 2000, "August's Rhapsody": 2007, "Way Back Into Love": 2007, "Can't Fight The Moonlight": 2000, "Claudias Theme": 1992, "Pumpkin And Honey Bunny/Misirlou": 1994, "Yours Forever": 2000, "Star Wars Main Title / Ambush on Coruscant": 2002, "The Women Of Ireland/The Morning Dew": 1975, "A Love Before Time": 2000, "Lascia ch'io pianga": 1994, "You're So Cool": 1993, "The Departure": 1997, "In the Hall of the Mountain King": 2010, "Born Slippy": 1996, "Rapsody in Blue": 1979, "Lacrimosa Day of Tears": 2011, "Piscine Molitor Patel / Sous le Ciel de Paris": 2012, },          // correccions: "Títol": any
+  anys: { "Take On Me": 1984, "Kijk Eens In De Poppetjes Van Mijn Ogen": 1951, "Waka Waka": 2010, "Surf City": 1963, "All I Have To Do Is Dream": 1984, "Of All Living Creatures, Why a Human Being?": 2009, "F.D.A.C.": 2017, "Revelación": 2019, "Enter Sandman": 1991, "Drink Up Me Hearties Yo Ho": 2007, "Carmina Burana/O Fortuna": 1981, "The Lord Of The Rings - Main Theme": 2001, "The Longest Day": 1962, "Back To The Future: Back To The Future": 1985, "Becoming one of 'The People' Becoming one with Neytiri": 2009, "Overture/And All That Jazz": 2002, "Axel F's Theme": 1984, "Somewhere in Time": 1980, "Amarcord": 1973, "Otto E Mezzo - 8 E Mezzo - Achteinhalb": 1963, "Psycho - Suite": 1960, "Diamonds Are A Girl's Best Friend": 1953, "$165 Million + Interest The Round Up": 2004, "Act I: Maria": 1961, "Adagio for Strings, Op. 11a": 1986, "The English Patient": 1996, "Fairytale": 2001, "Fame": 1980, "Black Suits Comin'": 2002, "Nocturne, B. 49: Lento con gran espressione in C-Sharp Minor": 2002, "Mad World": 2001, "Apollo 13": 1995, "Minor Swing": 2000, "August's Rhapsody": 2007, "Way Back Into Love": 2007, "Can't Fight The Moonlight": 2000, "Claudias Theme": 1992, "Pumpkin And Honey Bunny/Misirlou": 1994, "Yours Forever": 2000, "Star Wars Main Title / Ambush on Coruscant": 2002, "The Women Of Ireland/The Morning Dew": 1975, "A Love Before Time": 2000, "Lascia ch'io pianga": 1994, "You're So Cool": 1993, "The Departure": 1997, "In the Hall of the Mountain King": 2010, "Born Slippy": 1996, "Rapsody in Blue": 1979, "Lacrimosa Day of Tears": 2011, "Piscine Molitor Patel / Sous le Ciel de Paris": 2012, // GISTER
+"3864854": 2003, "1586982962": 1975, "61424044": 2011, "692479": 1983,
+"1159670542": 1989, "2103405097": 2023, "60374801": 1956, "91244404": 1962,
+"4619466": 2009, "528573601": 1969, "2122526": 1995,
+// ROCK i INDIE
+"477944192": 1973, "477950852": 1979, "397596122": 2017,
+// CINEMA: bandes sonores
+"65442204": 1995, "13143577": 1982, "2391065": 1939, "119876610": 1985,
+"10023340": 1944, "121590094": 1975, "6069420": 1959, "5428244": 1965,
+"5428254": 1965, "10813004": 1991, "13174903": 1977, "13253510": 1957,
+"2516160": 1987, "2730929": 1988, "10576129": 1995, "62953943": 1966,
+"3089031": 1966, "3089012": 1966, "67416423": 1965, "4178918": 1966,
+"429988792": 1964, "429988902": 1964, "1097447": 1973,
+// CINEMA: cançons
+"1172330": 1991, "1363771932": 1939, "956531": 1965, "3142440": 1971,
+"2228643": 1972, "91334702": 1972, "5817088": 2000, "685709": 1997,
+"2298330": 1957, "12646828": 1952, "5283333": 1939, "5431327": 1942,
+"17000055": 1997, "528869491": 2004, "92233614": 2014, "4132633": 1986,
+"597555": 1962, "900414": 1956, "13128250": 1987, "3142452": 1968,},          // correccions: "Títol": any
   // vídeo de cada carta: "Títol": "id de YouTube"
   videos: { "Take On Me": "djV11Xbc914" } // "Títol": "id de YouTube"
 };
