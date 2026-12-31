@@ -335,6 +335,15 @@ body.lobby[data-pas=lliure] #suggerides{--mida:28vh}
 #suggerides,body.lobby[data-pas=lliure] #suggerides{--mida:130px;height:calc(var(--mida) + 56px)}
 #suggerides .llista{top:6px;padding:6px}
 }
+.carta i,.carta em{display:block;font-style:normal}
+body.tv .carta span em{font-size:2.3vh;font-weight:700}
+body.tv .carta i{display:none}
+body.tv .carta:hover i,body.tv .carta:focus i{display:block}
+body.lobby #llista:not(.obert){display:none}
+body.lobby #altra_llista{align-self:center;background:none;border:1px solid currentColor;color:inherit;font-size:max(14px,2vh)}
+body:not([data-pas=joc]):not([data-pas=lliure]) #altra_llista{display:none}
+#equips label:nth-child(1)::before{content:"●";color:var(--equip1,#2ed3c6)}
+#equips label:nth-child(2)::before{content:"▲";color:var(--equip2,#ff6b6b)}
 </style>
 </head>
 <body>
@@ -367,6 +376,7 @@ body.lobby[data-pas=lliure] #suggerides{--mida:28vh}
   <div id="menu"><button id="b_sol" data-v="inici">Jugar sol</button><button id="b_equip" data-v="inici">Jugar en equip</button><button id="b_diari" data-v="sol">Repte diari</button><button id="b_lliure" data-v="sol">Joc lliure</button><button id="b_normal" data-v="equip">Joc normal</button><button id="b_rapid" data-v="equip">Partida ràpida</button></div>
   <button id="enrere">← Enrere</button>
   <div id="suggerides"></div>
+  <button id="altra_llista"></button>
   <p><input id="llista" size="40" placeholder="Enllaç o número de la llista de Deezer (ha de ser pública)"></p>
   <div id="equips">
     <label>Equip 1<input id="nom0" maxlength="20" placeholder="Nom de l'equip"><small id="estat0">Sense mòbil</small></label>
@@ -411,9 +421,9 @@ function idioma(l){
   $("#nom").placeholder=T("Nom del vostre equip");
   [0,1].forEach(n=>{$("#nom"+n).placeholder=T("Nom de l'equip");$("#nom"+n).parentNode.firstChild.textContent=T("Equip {0}",n+1);});
   pintaAjuda($("#ajuda div"),l,OBJECTIU);
-  for(const [sel,k] of [["#b_sol","Individual"],["#b_equip","En equip"],["#b_diari","Repte diari"],["#b_lliure","Joc lliure"],["#b_normal","Joc normal"],["#b_rapid","Partida ràpida"],["#enrere","← Enrere"]]) posa(sel,k);
-  for(const [sel,d] of [["#b_sol","Jugar en mòbil"],["#b_equip","TV i dos mòbils"],["#b_diari","El mateix per a tothom"],["#b_lliure","Trieu la llista"],["#b_normal","Per torns"],["#b_rapid","Qui abans l'encerte"]]) $(sel).dataset.d=T(d);
-  pintaSala();
+  for(const [sel,k] of [["#b_sol","Individual"],["#b_equip","En equip"],["#b_diari","Repte diari"],["#b_lliure","Joc lliure"],["#b_normal","Per torns"],["#b_rapid","Partida ràpida"],["#enrere","← Enrere"]]) posa(sel,k);
+  for(const [sel,d] of [["#b_sol","Amb el mòbil"],["#b_equip","TV i dos mòbils"],["#b_diari","El mateix per a tothom"],["#b_lliure","Trieu la llista"],["#b_normal","Cada equip, el seu torn"],["#b_rapid","Qui abans l'encerte"]]) $(sel).dataset.d=T(d);
+  pintaSala();posa("#altra_llista","Una altra llista");
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);posaPeu(cfg(CONFIG.peu),T("Contacte"));
   document.querySelector('meta[name="theme-color"]').content=CONFIG.colors.fons;
@@ -424,6 +434,7 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
+[["Amb el mòbil","Con el móvil","With your phone"],["Cada equip, el seu torn","Cada equipo, su turno","Each team in turn"],["Una altra llista","Otra lista","Another playlist"],["Els enllaços curts no valen: obriu-lo en el navegador i copieu l'adreça llarga.","Los enlaces cortos no valen: abridlo en el navegador y copiad la dirección larga.","Short links don't work: open it in a browser and copy the long address."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 [["Última oportunitat per a {0}!","¡Última oportunidad para {0}!","Last chance for {0}!"],["Empat a {0}! Mort sobtada.","¡Empate a {0}! Muerte súbita.","Tied at {0}! Sudden death."],["Mort sobtada","Muerte súbita","Sudden death"],["Seguim amb la mort sobtada.","Sigue la muerte súbita.","Sudden death goes on."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 let mort=false, primer=false; // mort sobtada i resultat de l'equip 1 en la ronda
 I18N.es["Anterior"]="Anterior";I18N.en["Anterior"]="Previous";I18N.es["Següent"]="Siguiente";I18N.en["Següent"]="Next";
@@ -537,7 +548,7 @@ function colloca(i,n){
   colocada=true;atura_auto();audio.pause();
   text=`${T(be?"Correcte!":"Ui, no anava ahí!")} ${actual.titol}, ${actual.autor} (${actual.any})`;
   if(be) l.splice(i,0,actual);
-  else{errors[torn]++;error={n:torn,i,c:actual};}
+  else{errors[torn]++;error={n:torn,i:l.filter(x=>x.any<=actual.any).length,c:actual};}
   fiRonda(be);
   envia();
   if(!acabat) t_torn=setTimeout(()=>{torn=1-torn;nova();},ESPERA);
@@ -726,7 +737,7 @@ function pinta(v){
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{
     const n=SALA?jo:k, actiu=v.rapid?!!SALA&&obert:obert&&n===v.torn;
-    const h=document.createElement("h2");h.textContent=T("{0}: {1} de {2} cartes · {3} errades",v.noms[n]||T("Equip {0}",n+1),linia.length,Math.max(OBJECTIU,linia.length),v.errors[n]);
+    const h=document.createElement("h2");h.textContent=["● ","▲ "][n]+T("{0}: {1} de {2} cartes · {3} errades",v.noms[n]||T("Equip {0}",n+1),linia.length,Math.max(OBJECTIU,linia.length),v.errors[n]);
     if(v.rapid) h.textContent=[0,1].map(j=>T("{0}: {1} punts",v.noms[j]||T("Equip {0}",j+1),v.punts[j])).join(" · ");
     else if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;
@@ -743,7 +754,7 @@ function pinta(v){
       forat(i);
       const d=document.createElement("div");d.className="carta";d.tabIndex=0;d.onkeydown=e=>{if(e.key==="Enter")d.click();};
       const cara=()=>{d.classList.remove("girada");d.style.backgroundImage=`url("${c.portada}")`;
-        d.innerHTML=`<b>${+c.any}</b><span></span>`;d.lastChild.textContent=c.titol+" · "+c.autor;};
+        d.innerHTML=`<b>${+c.any}</b><span><i></i><em></em></span>`;d.querySelector("i").textContent=c.titol;d.querySelector("em").textContent=c.autor;};
       cara();
       d.onclick=()=>{
         if(d.classList.contains("girada")) return cara();
@@ -913,13 +924,16 @@ if(!SALA){
     caixa.addEventListener("click",e=>{if(arrossegat){e.stopPropagation();arrossegat=false;}},true);
     caixa.onkeydown=e=>{const p={ArrowLeft:-1,ArrowRight:1}[e.key];if(p){e.preventDefault();tria(centre+p);fitxes[centre].focus();}};
   }
+  const obri=()=>$("#llista").classList.add("obert");
+  $("#altra_llista").onclick=()=>{obri();$("#llista").value="";gira();$("#llista").focus();};
+  if($("#llista").value&&!(CONFIG.llistes||[]).some(l=>l.id===$("#llista").value)) obri();
   $("#llista").oninput=gira;
   if(fitxes.length&&!$("#llista").value) tria(centre);else gira();
   [0,1].forEach(n=>$("#nom"+n).oninput=e=>{noms[n]=e.target.value.trim();envia();});
   $("#veu_qr").onclick=()=>$("#sala").hidden=!$("#sala").hidden;
   $("#comenca").onclick=async()=>{
     const id=$("#llista").value.match(/(?:playlist\/|^\s*)(\d+)/)?.[1];
-    if(!id) return $("#info").textContent=T("Enganxa l'enllaç llarg de la llista o el seu número.");
+    if(!id) return $("#info").textContent=/link\.deezer|deezer\.page/.test($("#llista").value)?T("Els enllaços curts no valen: obriu-lo en el navegador i copieu l'adreça llarga."):T("Enganxa l'enllaç llarg de la llista o el seu número.");
     if(en_joc) return;
     if(document.body.dataset.pas==="lliure") return jugaSol(id);
     if(rapid&&!(mobils[0]&&mobils[1])) return $("#info").textContent=T("Per a la partida ràpida calen els dos mòbils.");

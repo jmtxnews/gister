@@ -47,6 +47,7 @@ body{padding-top:60px}
 /* Colors clars, com la pantalla principal */
 #info{white-space:pre-line}
 h2{font-size:1rem;margin:14px 0 4px}
+#ajuda_bt{position:fixed;top:12px;right:12px;z-index:8}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700&display=swap">
 <style>
@@ -58,6 +59,7 @@ a,.sentit,#final b{color:var(--clar)}
 .carta{background:var(--targeta,#fff);color:var(--clar);border:2px solid var(--clar)}
 #ajuda_bt{width:46px;height:46px;padding:0;background:var(--targeta,#fff)}
 #info{white-space:pre-line}
+#ajuda_bt{position:fixed;top:12px;right:12px;z-index:8}
 </style>
 </head>
 <body>
@@ -141,6 +143,8 @@ async function seguent(){
 }
 // Escolta s'omple i es prem sol als 5 segons
 for(const [ca,es,en] of [["Esta és la cançó que sona.\nDe quin any és?","Esta es la canción que suena.\n¿De qué año es?","This is the song playing.\nWhat year is it?"],["La teua línia del temps","Tu línea del tiempo","Your timeline"],["Abans de {0}","Antes de {0}","Before {0}"],["Després de {0}","Después de {0}","After {0}"]]){I18N.es[ca]=es;I18N.en[ca]=en;}
+[["Cançó {0} de {1} · {2} encerts","Canción {0} de {1} · {2} aciertos","Song {0} of {1} · {2} correct"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
+let mal=null;
 let t_auto=0, canco=0, sonat=false; // sonat: el navegador ja deixa reproduir
 I18N.es["Toca «Reprodueix» per a començar."]="Toca «Reproducir» para empezar.";
 I18N.en["Toca «Reprodueix» per a començar."]="Tap “Play” to start.";
@@ -169,12 +173,12 @@ function guarda(){if(diari) desa("repte2",{...p,i:actual?p.pendent:p.i});}
 function pinta(text){
   const punts=p.marques.filter(Boolean).length, vides=Math.max(0,VIDES-p.marques.filter(m=>!m).length);
   $("#info").textContent=text||(actual?T("Esta és la cançó que sona.\nDe quin any és?"):"");
-  $("#marcador").hidden=false;$("#punts").textContent=`${punts} / ${MAX}`;$("#vides").textContent="❤".repeat(vides)+"♡".repeat(VIDES-vides);
+  $("#marcador").hidden=false;$("#punts").textContent=T("Cançó {0} de {1} · {2} encerts",Math.min(MAX,p.marques.length+(actual&&!text?1:0)),MAX,punts);$("#vides").textContent="❤".repeat(vides)+"♡".repeat(VIDES-vides);
   $("#vinil").hidden=!actual;$("#final").hidden=!!actual||!!text;
   $("#final b").textContent=punts;$("#final p").textContent=p.marques.map(m=>m?"🟩":"🟥").join("");
   $("#sona").hidden=!actual;$("#comparteix").hidden=!!actual||!!text;
   if(!actual&&!text){
-    if(!diari){const r=Math.max(punts,llig("record")||0);desa("record",r);$("#info").textContent=T("Rècord: {0}",r);}
+    if(!diari){const r=Math.max(punts,llig("record:"+lliure)||0);desa("record:"+lliure,r);$("#info").textContent=T("Rècord: {0}",r);}
     $("#menu").hidden=false;
   }
   const l=$("#linia");l.innerHTML="";
@@ -192,10 +196,10 @@ function pinta(text){
     };
     l.append(b);
   };
-  p.linia.forEach((c,i)=>{
+  (mal&&text?[...p.linia,mal].sort((x,y)=>x.any-y.any):p.linia).forEach((c,i)=>{
     forat(i);
     const d=document.createElement("div"),img=document.createElement("img"),s=document.createElement("span");
-    d.className="carta";img.src=c.portada;img.alt="";s.textContent=`${c.any} · ${c.titol} (${c.autor})`;d.append(img,s);l.append(d);
+    d.className="carta";img.src=c.portada;img.alt="";s.textContent=`${c.any} · ${c.titol} (${c.autor})`;d.append(img,s);l.append(d);if(c===mal) d.style.outline="5px solid #ff2d2d";
   });
   forat(p.linia.length);
 }
@@ -203,9 +207,10 @@ function colloca(i){
   const c=actual,l=p.linia, be=(i===0||l[i-1].any<=c.any)&&(i===l.length||c.any<=l[i].any);
   atura_auto();audio.pause();p.marques.push(be?1:0);
   if(be) l.splice(i,0,c);
+  mal=be?null:c;
   if(diari) desa("repte2",p);
-  pinta(`${T(be?"Correcte!":"Ui, no anava ahí!")} ${c.titol} (${c.any})`);
-  setTimeout(()=>seguent().catch(()=>{$("#info").textContent=T("No he pogut obrir la llista: {0}","Deezer");$("#menu").hidden=false;}),3000);
+  pinta(`${T(be?"Correcte!":"Ui, no anava ahí!")} ${c.titol}, ${c.autor} (${c.any})`);
+  setTimeout(()=>seguent().catch(()=>{$("#info").textContent=T("No he pogut obrir la llista: {0}","Deezer");$("#menu").hidden=false;}),be?3000:6000);
 }
 $("#ajuda_bt").setAttribute("aria-label",T("? Ajuda"));$("#tanca").textContent=T("Tanca");
 pintaAjuda($("#ajuda div"),lang,C.objectiu||10);
@@ -237,13 +242,13 @@ $("#enrere").onclick=()=>{
 $("#comparteix").onclick=async()=>{
   // Repte diari: "compartir" de config.js. Partida lliure: "compartirLliure" (opcional)
   const msg=diari?C.compartir:C.compartirLliure||{
-    ca:"He encertat {encerts} de 10 cançons en una partida del joc Gister. Em superes?",
-    es:"He acertado {encerts} de 10 canciones en una partida del juego Gister. ¿Me superas?",
-    en:"I got {encerts} out of 10 songs right playing Gister. Can you beat me?"
+    ca:"He encertat {encerts} de {total} cançons en una partida del joc Gister. Em superes?",
+    es:"He acertado {encerts} de {total} canciones en una partida del juego Gister. ¿Me superas?",
+    en:"I got {encerts} out of {total} songs right playing Gister. Can you beat me?"
   };
   const frase=typeof msg==="object"?msg[lang]??msg.ca:msg||"";
   const data=p.dia.split("-").reverse().map(x=>x.padStart(2,"0")).join("-"); // dia-mes-any
-  const meu=frase.replace("{encerts}",p.marques.filter(Boolean).length).replace("{data}",data);
+  const meu=frase.replace("{encerts}",p.marques.filter(Boolean).length).replace("{data}",data).replace("{total}",MAX);
   const text=[meu,p.marques.map(m=>m?"🟩":"🟥").join(""),location.origin+location.pathname].filter(Boolean).join("\n");
   try{if(navigator.share) await navigator.share({text});else{await navigator.clipboard.writeText(text);$("#comparteix").textContent=T("Copiat!");}}catch(e){}
 };

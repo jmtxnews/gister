@@ -34,7 +34,7 @@ const I18N = { es:{}, en:{} };
 ["Rècord: {0}","Récord: {0}","Best: {0}"],
 ["Toca una altra vegada per a confirmar","Toca otra vez para confirmar","Tap again to confirm"],
 ["Com es juga","Cómo se juega","How to play"],
-["Escolta, col·loca cada cançó per any i confirma amb un segon toc. Tens tres vides i deu cançons. El repte diari és igual per a tothom.","Escucha, coloca cada canción por año y confirma con un segundo toque. Tienes tres vidas y diez canciones. El reto diario es igual para todos.","Listen, place each song by year and tap again to confirm. You have three lives and ten songs. The daily challenge is the same for everyone."],
+["Escolta, col·loca cada cançó per any i confirma amb un segon toc. Tens "+(CONFIG.vides||3)+" vides i "+(CONFIG.cancons||10)+" cançons. El repte diari és igual per a tothom.","Escucha, coloca cada canción por año y confirma con un segundo toque. Tienes "+(CONFIG.vides||3)+" vidas y "+(CONFIG.cancons||10)+" canciones. El reto diario es igual para todos.","Listen, place each song by year and tap again to confirm. You have "+(CONFIG.vides||3)+" lives and "+(CONFIG.cancons||10)+" songs. The daily challenge is the same for everyone."],
 ["Contacte","Contacto","Contact"],
 ["a0","Cómo se juega","How to play"],
 ["a1","<b>Tu turno:</b> pulsa «Reproducir», elige dónde va la canción por año y confirma. El turno cambia solo.","<b>Your turn:</b> press “Play”, choose where the song goes by year and confirm. The turn then passes on its own."],
@@ -52,7 +52,7 @@ const AJUDA={
   ],
   [
    "Jugar sol",
-   "Prem «Reprodueix» per a sentir o parar la cançó. Les cançons s'ordenen de dalt a baix: les més antigues dalt i les més noves baix. Toca «Col·loca ací» on creus que va i torna a tocar per a confirmar. Tens tres vides i deu cançons: cada errada et lleva una vida."
+   "Prem «Reprodueix» per a sentir o parar la cançó. Les cançons s'ordenen de dalt a baix: les més antigues dalt i les més noves baix. Toca «Col·loca ací» on creus que va i torna a tocar per a confirmar. Tens "+(CONFIG.vides||3)+" vides i "+(CONFIG.cancons||10)+" cançons: cada errada et lleva una vida."
   ],
   [
    "Repte diari i joc lliure",
@@ -86,7 +86,7 @@ const AJUDA={
   ],
   [
    "Jugar solo",
-   "Pulsa «Reproducir» para oír o parar la canción. Las canciones se ordenan de arriba abajo: las más antiguas arriba y las más nuevas abajo. Toca «Colocar aquí» donde creas que va y vuelve a tocar para confirmar. Tienes tres vidas y diez canciones: cada fallo te quita una vida."
+   "Pulsa «Reproducir» para oír o parar la canción. Las canciones se ordenan de arriba abajo: las más antiguas arriba y las más nuevas abajo. Toca «Colocar aquí» donde creas que va y vuelve a tocar para confirmar. Tienes "+(CONFIG.vides||3)+" vidas y "+(CONFIG.cancons||10)+" canciones: cada fallo te quita una vida."
   ],
   [
    "Reto diario y juego libre",
@@ -120,7 +120,7 @@ const AJUDA={
   ],
   [
    "Playing solo",
-   "Press “Play” to play or pause. Songs are sorted top to bottom: oldest at the top, newest at the bottom. Tap “Place here” where you think it goes, then tap again to confirm. You have three lives and ten songs; each miss costs a life."
+   "Press “Play” to play or pause. Songs are sorted top to bottom: oldest at the top, newest at the bottom. Tap “Place here” where you think it goes, then tap again to confirm. You have "+(CONFIG.vides||3)+" lives and "+(CONFIG.cancons||10)+" songs; each miss costs a life."
   ],
   [
    "Daily challenge and free play",
