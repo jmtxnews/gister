@@ -1351,6 +1351,17 @@ anys: {
   "131744724": 1976, // Blitzkrieg Bop (2016 Remaster) - Ramones [FONT:ALTRE]
 
   "3266400911": 2013, // Arròs al Forn - Tio Fredo [FONT:ALTRE]
+  "3274237351": 1937, // Heigh-Ho (Snow White and the Seven Dwarfs)
+"12913048": 1952, // Moses Supposes (Singin' in the Rain)
+"117846688": 1958, // Vertigo Suite (Vertigo)
+"123818654": 1960, // Prelude (Psycho)
+"145187392": 1989, // Under the Sea (The Little Mermaid)
+"1097358": 1990, // Ice Dance (Edward Scissorhands)
+"1377537512": 1998, // I'll Make a Man Out of You (Mulan)
+"7599979": 2010, // When Will My Life Begin? (Tangled)
+"35087811": 2012, // Touch the Sky (Brave)
+"137729417": 2016, // I'm Still Standing (Sing)
+"3412534541": 2025, // TAKEDOWN (KPop Demon Hunters)
 
 },          // correccions: "Títol": any
   // vídeo de cada carta: "Títol": "id de YouTube"
