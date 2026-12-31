@@ -424,6 +424,8 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
+[["Última oportunitat per a {0}!","¡Última oportunidad para {0}!","Last chance for {0}!"],["Empat a {0}! Mort sobtada.","¡Empate a {0}! Muerte súbita.","Tied at {0}! Sudden death."],["Mort sobtada","Muerte súbita","Sudden death"],["Seguim amb la mort sobtada.","Sigue la muerte súbita.","Sudden death goes on."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
+let mort=false, primer=false; // mort sobtada i resultat de l'equip 1 en la ronda
 I18N.es["Anterior"]="Anterior";I18N.en["Anterior"]="Previous";I18N.es["Següent"]="Siguiente";I18N.en["Següent"]="Next";
 [["Esta sala ja té dos mòbils.","Esta sala ya tiene dos móviles.","This room already has two phones."],["Torna a provar","Volver a probar","Try again"],["Preparant el codi…","Preparando el código…","Creating the code…"],["No he pogut crear el codi. Reviseu la connexió.","No he podido crear el código. Revisad la conexión.","Couldn't create the code. Check your connection."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 let sonades=[], t_final=0, t_torn=0;
@@ -465,7 +467,7 @@ async function inici(){
   const a=await treu(), b=rapid?a:await treu();
   if(g!==partida) return;
   if(!a||!b){$("#info").textContent=T("No he pogut carregar prou cançons.");$("#config").hidden=false;return;}
-  linies=rapid?[[a]]:[[a],[b]];sonades=rapid?[a]:[a,b];punts=[0,0];errors=[0,0];torn=0;acabat=false;nova();
+  linies=rapid?[[a]]:[[a],[b]];sonades=rapid?[a]:[a,b];punts=[0,0];errors=[0,0];torn=0;acabat=false;mort=primer=false;nova();
 }
 // Trau la següent cançó amb fragment i any (l'enllaç caduca, per això es demana ara)
 async function treu(){
@@ -507,7 +509,8 @@ async function nova(){
   carregaSo=false;
   if(!actual){acabat=true;const [a,b]=marca();
     text=T("No queden cançons.")+" "+(a===b?T("Empat!"):T("Guanya {0}!",nom(a>b?0:1)));}
-  else{sonades.push(actual);colocada=false;text="";
+  else{sonades.push(actual);colocada=false;
+    text=mort?T("Mort sobtada"):!rapid&&torn===1&&linies[0].length>=OBJECTIU?T("Última oportunitat per a {0}!",nom(1)):"";
     fi_auto=Date.now()+AUTO;t_auto=setTimeout(()=>{fi_auto=0;if(!colocada&&!acabat) sonaAra();},AUTO);}
   envia();
 }
@@ -535,9 +538,26 @@ function colloca(i,n){
   text=`${T(be?"Correcte!":"Ui, no anava ahí!")} ${actual.titol}, ${actual.autor} (${actual.any})`;
   if(be) l.splice(i,0,actual);
   else{errors[torn]++;error={n:torn,i,c:actual};}
-  if(l.length>=OBJECTIU){acabat=true;text+=". "+T("Guanya {0}!",nom(torn));}
+  fiRonda(be);
   envia();
   if(!acabat) t_torn=setTimeout(()=>{torn=1-torn;nova();},ESPERA);
+}
+// Els dos equips juguen els mateixos torns: la partida s'acaba en tancar la ronda
+function fiRonda(be){
+  const [a,b]=linies.map(l=>l.length);
+  let guanya=null;
+  if(mort){
+    if(torn===0) primer=be;
+    else if(primer!==be) guanya=primer?0:1;
+    else text+=". "+T("Seguim amb la mort sobtada.");
+  }else if(torn===0){
+    if(a>=OBJECTIU){ // l'equip 2 només juga si encara pot empatar
+      if(b>=OBJECTIU-1) text+=". "+T("Última oportunitat per a {0}!",nom(1));else guanya=0;
+    }
+  }else if(a>=OBJECTIU&&b>=OBJECTIU){mort=true;text+=". "+T("Empat a {0}! Mort sobtada.",OBJECTIU);}
+  else if(a>=OBJECTIU) guanya=0;
+  else if(b>=OBJECTIU) guanya=1;
+  if(guanya!==null){acabat=true;text+=". "+T("Guanya {0}!",nom(guanya));}
 }
 function accio(a,i,n=torn,mobil=false){
   if(a==="sona"&&!colocada&&!acabat){
@@ -556,7 +576,7 @@ let codi_sala="";
 function desa(){
   if(SALA) return;
   try{sessionStorage.qa_tele=JSON.stringify({codi:codi_sala,ids,noms,rapid,pas:document.body.dataset.pas,usades:[...usades],
-    joc:linies?{pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades,carrega:carregaSo}:null});}catch(e){}
+    joc:linies?{pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades,mort,primer,carrega:carregaSo}:null});}catch(e){}
 }
 function guardat(){
   // només si es recarrega o es torna arrere, no si s'entra de nou
@@ -569,7 +589,7 @@ async function represa(v){
   pas(v.pas||"inici");
   const j=v.joc;
   if(!j) return;
-  ({pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades}=j);
+  ({pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades,mort=false,primer=false}=j);
   en_joc=true;document.body.classList.remove("lobby");
   $("#config").hidden=$("#sala").hidden=true;$("#misteri").hidden=$("#veu_qr").hidden=$("#reinicia").hidden=false;
   if(acabat) return envia();
@@ -706,7 +726,7 @@ function pinta(v){
   const cont=$("#linies");cont.innerHTML="";
   v.linies.forEach((linia,k)=>{
     const n=SALA?jo:k, actiu=v.rapid?!!SALA&&obert:obert&&n===v.torn;
-    const h=document.createElement("h2");h.textContent=T("{0}: {1} de {2} cartes · {3} errades",v.noms[n]||T("Equip {0}",n+1),linia.length,OBJECTIU,v.errors[n]);
+    const h=document.createElement("h2");h.textContent=T("{0}: {1} de {2} cartes · {3} errades",v.noms[n]||T("Equip {0}",n+1),linia.length,Math.max(OBJECTIU,linia.length),v.errors[n]);
     if(v.rapid) h.textContent=[0,1].map(j=>T("{0}: {1} punts",v.noms[j]||T("Equip {0}",j+1),v.punts[j])).join(" · ");
     else if(n===v.torn) h.className="torn";
     const l=document.createElement("div");l.className="linia";const p=document.createElement("progress");p.max=OBJECTIU;p.value=linia.length;

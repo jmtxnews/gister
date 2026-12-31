@@ -64,7 +64,7 @@ const AJUDA={
   ],
   [
    "Joc normal",
-   "Els equips juguen per torns i cada un té la seua línia. Prem «Reprodueix», tria el lloc (tocant-lo o arrossegant «De quin any soc?») i confirma. El torn canvia a soles. Guanya qui arriba abans a {0} cartes. Els mòbils són opcionals: també es pot jugar des de la pantalla gran."
+   "Els equips juguen per torns i cada un té la seua línia. Prem «Reprodueix», tria el lloc (tocant-lo o arrossegant «De quin any soc?») i confirma. El torn canvia a soles. Guanya qui arriba abans a {0} cartes, però els dos equips juguen els mateixos torns. Si empaten, es desfà amb mort sobtada. Els mòbils són opcionals: també es pot jugar des de la pantalla gran."
   ],
   [
    "Partida ràpida",
@@ -76,7 +76,7 @@ const AJUDA={
   ],
   [
    "Si alguna cosa falla",
-   "Si la música no sona, prem «Reprodueix» i comprova el volum. Si un mòbil es desconnecta, deixa la pàgina oberta i es tornarà a connectar. No tanques ni recarregues la pantalla gran, perquè es perdria la partida en equip."
+   "Si la música no sona, prem «Reprodueix» i comprova el volum. Si un mòbil es desconnecta, deixa la pàgina oberta i es tornarà a connectar. No tanques la pantalla gran: si es recarrega, la partida es recupera, però si es tanca es perd."
   ]
  ],
  "es": [
@@ -98,7 +98,7 @@ const AJUDA={
   ],
   [
    "Juego normal",
-   "Los equipos juegan por turnos y cada uno tiene su línea. Pulsa «Reproducir», elige el sitio (tocándolo o arrastrando «¿De qué año soy?») y confirma. El turno cambia solo. Gana quien llegue antes a {0} cartas. Los móviles son opcionales: también se puede jugar desde la pantalla grande."
+   "Los equipos juegan por turnos y cada uno tiene su línea. Pulsa «Reproducir», elige el sitio (tocándolo o arrastrando «¿De qué año soy?») y confirma. El turno cambia solo. Gana quien llegue antes a {0} cartas, pero los dos equipos juegan los mismos turnos. Si empatan, se decide a muerte súbita. Los móviles son opcionales: también se puede jugar desde la pantalla grande."
   ],
   [
    "Partida rápida",
@@ -110,7 +110,7 @@ const AJUDA={
   ],
   [
    "Si algo falla",
-   "Si la música no suena, pulsa «Reproducir» y comprueba el volumen. Si un móvil se desconecta, deja la página abierta y volverá a conectarse. No cierres ni recargues la pantalla grande, porque se perdería la partida."
+   "Si la música no suena, pulsa «Reproducir» y comprueba el volumen. Si un móvil se desconecta, deja la página abierta y volverá a conectarse. No cierres la pantalla grande: si se recarga, la partida se recupera, pero si se cierra se pierde."
   ]
  ],
  "en": [
@@ -132,7 +132,7 @@ const AJUDA={
   ],
   [
    "Classic game",
-   "Teams take turns and each has its own line. Press “Play”, choose the spot (tap it or drag “What year am I?”) and confirm. The turn passes on its own. First to {0} cards wins. Phones are optional: you can also play on the big screen."
+   "Teams take turns and each has its own line. Press “Play”, choose the spot (tap it or drag “What year am I?”) and confirm. The turn passes on its own. First to {0} cards wins, but both teams get the same number of turns. A tie goes to sudden death. Phones are optional: you can also play on the big screen."
   ],
   [
    "Quick game",
@@ -144,7 +144,7 @@ const AJUDA={
   ],
   [
    "If something goes wrong",
-   "If there’s no sound, press “Play” and check the volume. If a phone disconnects, keep the page open and it will reconnect. Don’t close or reload the big screen or the team game is lost."
+   "If there’s no sound, press “Play” and check the volume. If a phone disconnects, keep the page open and it will reconnect. Don’t close the big screen: a reload recovers the game, but closing it loses it."
   ]
  ]
 };
