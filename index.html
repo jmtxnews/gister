@@ -319,6 +319,22 @@ body.lobby #idiomes button{font-size:14px;padding:0 7px}
 body.lobby #ajuda_bt{right:192px}
 body.tv.lobby[data-pas=joc] header{margin-top:56px}
 }
+/* Selector de llistes: carrusel amb profunditat */
+#suggerides{--mida:17vh;position:relative;width:100%;height:calc(var(--mida) + 8vh);flex-shrink:0;touch-action:pan-y;user-select:none}
+body.lobby[data-pas=lliure] #suggerides{--mida:28vh}
+#suggerides .llista{position:absolute;left:50%;top:1vh;margin:0;padding:1vh;gap:.4vh;
+  transform:translateX(calc(-50% + var(--d,0) * var(--mida) * .85)) scale(calc(1 - var(--a,0) * .25));
+  z-index:calc(5 - var(--a,0));filter:brightness(calc(1 - var(--a,0) * .25));box-shadow:0 8px 24px #0005;
+  transition:transform .35s,filter .35s,opacity .35s}
+#suggerides .llista img{width:var(--mida);height:var(--mida);pointer-events:none}
+#suggerides .llista.darrere{opacity:0;pointer-events:none}
+#suggerides .fletxa{position:absolute;top:50%;transform:translateY(-50%);z-index:8;margin:0;width:2.4em;height:2.4em;padding:0;font-size:max(22px,3.5vh);line-height:1}
+#suggerides .fletxa.ant{left:0}
+#suggerides .fletxa.seg{right:0}
+@media (max-width:700px),(max-height:500px){
+#suggerides,body.lobby[data-pas=lliure] #suggerides{--mida:130px;height:calc(var(--mida) + 56px)}
+#suggerides .llista{top:6px;padding:6px}
+}
 </style>
 </head>
 <body>
@@ -408,6 +424,7 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
+I18N.es["Anterior"]="Anterior";I18N.en["Anterior"]="Previous";I18N.es["Següent"]="Siguiente";I18N.en["Següent"]="Next";
 [["Esta sala ja té dos mòbils.","Esta sala ya tiene dos móviles.","This room already has two phones."],["Torna a provar","Volver a probar","Try again"],["Preparant el codi…","Preparando el código…","Creating the code…"],["No he pogut crear el codi. Reviseu la connexió.","No he podido crear el código. Revisad la conexión.","Couldn't create the code. Check your connection."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 let sonades=[], t_final=0, t_torn=0;
 let partida=0; // canvia en tornar arrere: les càrregues anteriors s'abandonen
@@ -831,14 +848,49 @@ if(!SALA){
     if(!segur){bot.textContent=T("Segur? Torna a polsar");segur=setTimeout(()=>{segur=0;bot.textContent=T("← Enrere");},4000);return;}
     clearTimeout(segur);segur=0;bot.textContent=T("← Enrere");reinicia();
   };
-  // Llistes suggerides (config.js)
-  (CONFIG.llistes||[]).forEach(async ll=>{
+  // Llistes suggerides (config.js), en carrusel
+  const caixa=$("#suggerides"), fitxes=[];
+  let centre=Math.max(0,(CONFIG.llistes||[]).findIndex(l=>l.id===$("#llista").value));
+  function gira(){
+    const n=fitxes.length;
+    fitxes.forEach((b,i)=>{
+      let d=((i-centre)%n+n)%n;if(d>n/2) d-=n;
+      const darrere=Math.abs(d)>1;
+      if(darrere) d=0;
+      b.style.setProperty("--d",d);b.style.setProperty("--a",darrere?2:Math.abs(d));
+      b.classList.toggle("darrere",darrere);b.tabIndex=darrere?-1:0;
+      b.classList.toggle("triada",CONFIG.llistes[i].id===$("#llista").value);
+    });
+  }
+  function tria(i){
+    centre=(i+fitxes.length)%fitxes.length;
+    const id=CONFIG.llistes[centre].id;
+    $("#llista").value=id;try{localStorage.llista=id;}catch(e){}
+    gira();
+  }
+  (CONFIG.llistes||[]).forEach(async (ll,i)=>{
     const b=document.createElement("button"), img=document.createElement("img"), t=document.createElement("span");
     b.className="llista";img.alt="";t.textContent=ll.nom;b.append(img,t);$("#suggerides").append(b);
-    b.onclick=()=>{$("#llista").value=ll.id;try{localStorage.llista=ll.id;}catch(e){}
-      document.querySelectorAll(".llista").forEach(x=>x.classList.toggle("triada",x===b));if(document.body.dataset.pas==="lliure") jugaSol(ll.id);};
+    fitxes[i]=b;
+    // tocar una del costat la porta al centre; en joc lliure, tocar la del centre comença
+    b.onclick=()=>{const alCentre=i===centre;tria(i);if(alCentre&&document.body.dataset.pas==="lliure") jugaSol(ll.id);};
     try{img.src=(await deezer("playlist/"+ll.id)).picture_medium;}catch(e){img.hidden=true;}
   });
+  if(fitxes.length>1){
+    const fletxa=(classe,text,etiqueta,pas)=>{
+      const f=Object.assign(document.createElement("button"),{className:"fletxa "+classe,textContent:text,onclick:()=>tria(centre+pas)});
+      f.setAttribute("aria-label",T(etiqueta));caixa.append(f);
+    };
+    fletxa("ant","‹","Anterior",-1);fletxa("seg","›","Següent",1);
+    // passar amb el dit o amb les fletxes del teclat
+    let x0=null, arrossegat=false;
+    caixa.onpointerdown=e=>{x0=e.clientX;arrossegat=false;};
+    caixa.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40){arrossegat=true;tria(centre+(e.clientX<x0?1:-1));}x0=null;};
+    caixa.addEventListener("click",e=>{if(arrossegat){e.stopPropagation();arrossegat=false;}},true);
+    caixa.onkeydown=e=>{const p={ArrowLeft:-1,ArrowRight:1}[e.key];if(p){e.preventDefault();tria(centre+p);fitxes[centre].focus();}};
+  }
+  $("#llista").oninput=gira;
+  if(fitxes.length&&!$("#llista").value) tria(centre);else gira();
   [0,1].forEach(n=>$("#nom"+n).oninput=e=>{noms[n]=e.target.value.trim();envia();});
   $("#veu_qr").onclick=()=>$("#sala").hidden=!$("#sala").hidden;
   $("#comenca").onclick=async()=>{
