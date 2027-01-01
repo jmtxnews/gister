@@ -61,6 +61,7 @@ a,.sentit,#final b{color:var(--clar)}
 #info{white-space:pre-line}
 #ajuda_bt{position:fixed;top:12px;right:12px;z-index:8}
 </style>
+<link rel="stylesheet" href="estil.css">
 </head>
 <body>
 <button id="enrere"></button>
@@ -200,6 +201,7 @@ function pinta(text){
     forat(i);
     const d=document.createElement("div"),img=document.createElement("img"),s=document.createElement("span");
     d.className="carta";img.src=c.portada;img.alt="";s.textContent=`${c.any} · ${c.titol} (${c.autor})`;d.append(img,s);l.append(d);if(c===mal) d.style.outline="5px solid #ff2d2d";
+    if(text&&c===actual) d.classList.add("revela",...(c===mal?["mal"]:[]));
   });
   forat(p.linia.length);
 }
