@@ -14,11 +14,11 @@ body.lobby #config>*,body.lobby #sala,[id^=b_],#menu>*,#final,#info{animation:en
 /* llistes: la del centre és el botó de començar */
 #llista,#altra_llista,#comenca{display:none!important}
 #suggerides .llista{transition:transform .6s var(--suau),filter .6s,opacity .6s,box-shadow .6s}
-#suggerides .llista span{padding:.25em 1em;border-radius:999px;transition:background-color .4s}
-#suggerides .llista.triada span{background:var(--accent,var(--groc));color:#1d1b4c;font-size:0}
-#suggerides .llista.triada span::after{content:var(--cta,"▶");font-size:max(16px,2.4vh);font-weight:800}
-#suggerides .llista.triada{animation:batec 2.4s ease-in-out infinite}
-@keyframes batec{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,var(--groc)) 55%,transparent)}}
+/* primer toc: fos amb «Inicia» damunt la portada; segon toc: comença */
+#suggerides .llista::after{content:var(--cta,"Inicia");position:absolute;top:1vh;left:1vh;width:var(--mida);height:var(--mida);display:grid;place-items:center;
+  border-radius:8px;background:#1d1b4ccc;color:#fff;font-size:max(20px,3.2vh);font-weight:800;opacity:0;pointer-events:none;transition:opacity .4s var(--suau)}
+#suggerides .llista.llest::after{opacity:1}
+@media (max-width:700px),(max-height:500px){#suggerides .llista::after{top:6px;left:6px}}
 /* revelació de la cançó: la carta es gira i brilla */
 @keyframes revela{0%{transform:perspective(700px) rotateY(180deg) scale(.7);filter:brightness(2)}
 60%{transform:perspective(700px) rotateY(0) scale(1.18);box-shadow:0 0 36px var(--llum,#3ddc97)}100%{transform:none}}

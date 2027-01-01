@@ -424,7 +424,7 @@ function idioma(l){
   pintaAjuda($("#ajuda div"),l,OBJECTIU);
   for(const [sel,k] of [["#b_sol","Individual"],["#b_equip","En equip"],["#b_diari","Repte diari"],["#b_lliure","Joc lliure"],["#b_normal","Per torns"],["#b_rapid","Partida ràpida"],["#enrere","← Enrere"]]) posa(sel,k);
   for(const [sel,d] of [["#b_sol","Amb el mòbil"],["#b_equip","TV i dos mòbils"],["#b_diari","El mateix per a tothom"],["#b_lliure","Trieu la llista"],["#b_normal","Cada equip, el seu torn"],["#b_rapid","Qui abans l'encerte"]]) $(sel).dataset.d=T(d);
-  document.documentElement.style.setProperty("--cta",JSON.stringify("▶ "+T("Comença")));
+  document.documentElement.style.setProperty("--cta",JSON.stringify(T("Inicia")));
   pintaSala();posa("#altra_llista","Una altra llista");
   document.title=$("h1").textContent=cfg(CONFIG.titol);
   $("#subtitol").textContent=cfg(CONFIG.subtitol);posaPeu(cfg(CONFIG.peu),T("Contacte"));
@@ -436,7 +436,7 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
-I18N.es["Comença"]="Empezar";I18N.en["Comença"]="Start";
+I18N.es["Inicia"]="Empezar";I18N.en["Inicia"]="Start";
 [["Amb el mòbil","Con el móvil","With your phone"],["Cada equip, el seu torn","Cada equipo, su turno","Each team in turn"],["Una altra llista","Otra lista","Another playlist"],["Els enllaços curts no valen: obriu-lo en el navegador i copieu l'adreça llarga.","Los enlaces cortos no valen: abridlo en el navegador y copiad la dirección larga.","Short links don't work: open it in a browser and copy the long address."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 [["Última oportunitat per a {0}!","¡Última oportunidad para {0}!","Last chance for {0}!"],["Empat a {0}! Mort sobtada.","¡Empate a {0}! Muerte súbita.","Tied at {0}! Sudden death."],["Mort sobtada","Muerte súbita","Sudden death"],["Seguim amb la mort sobtada.","Sigue la muerte súbita.","Sudden death goes on."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 let mort=false, primer=false; // mort sobtada i resultat de l'equip 1 en la ronda
@@ -893,7 +893,7 @@ if(!SALA){
       const darrere=Math.abs(d)>1;
       if(darrere) d=0;
       b.style.setProperty("--d",d);b.style.setProperty("--a",darrere?2:Math.abs(d));
-      b.classList.toggle("darrere",darrere);b.tabIndex=darrere?-1:0;
+      b.classList.toggle("darrere",darrere);if(i!==centre) b.classList.remove("llest");b.tabIndex=darrere?-1:0;
       b.classList.toggle("triada",CONFIG.llistes[i].id===$("#llista").value);
     });
   }
@@ -907,10 +907,11 @@ if(!SALA){
     const b=document.createElement("button"), img=document.createElement("img"), t=document.createElement("span");
     b.className="llista";img.alt="";t.textContent=ll.nom;b.append(img,t);$("#suggerides").append(b);
     fitxes[i]=b;
-    // tocar una del costat la porta al centre; tocar la del centre comença la partida
+    // primer toc: la porta al centre i mostra «Inicia»; segon toc: comença la partida
     b.onclick=()=>{
-      const alCentre=i===centre;tria(i);
-      if(!alCentre) return;
+      if(i!==centre) tria(i);
+      if(!b.classList.contains("llest")) return b.classList.add("llest");
+      b.classList.remove("llest");
       document.body.dataset.pas==="lliure"?jugaSol(ll.id):$("#comenca").click();
     };
     try{img.src=(await deezer("playlist/"+ll.id)).picture_medium;}catch(e){img.hidden=true;}
