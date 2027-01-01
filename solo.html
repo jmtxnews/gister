@@ -115,6 +115,7 @@ async function carta(){
     p.i++;
     const titol=t.title.replace(/\s*[([].*?[)\]]|\s+-\s+.*remaster.*$/gi,"").trim();
     const any=C.anys?.[t.id]||C.anys?.[titol]||(t.id in ANYS_PISTA?ANYS_PISTA[t.id]:await anyOriginal(titol,t.artist.name,parseInt(t.release_date||t.album?.release_date)));
+    if(t.preview&&any&&!diari) apunta(t.id);
     if(t.preview&&any) return {titol,any,autor:t.artist.name,portada:t.album.cover_small,so:t.preview};
   }
   return null;
@@ -125,8 +126,8 @@ async function comenca(esDiari){
   try{
     p=diari&&llig("repte2");
     if(!p||p.dia!==dia()){
-      const ids=(await deezer(`playlist/${diari?LLISTA:lliure}/tracks?limit=500`)).data.map(t=>t.id).sort((a,b)=>a-b);
-      p={dia:dia(),ids:barreja(ids,diari?dia():String(Math.random())),i:0,linia:[],marques:[]};
+      const ids=diari?(await deezer(`playlist/${LLISTA}/tracks?limit=500`)).data.map(t=>t.id).sort((a,b)=>a-b):await pistesDe(lliure);
+      p={dia:dia(),ids:diari?barreja(ids,dia()):ordena(ids),i:0,linia:[],marques:[]};
       p.linia=[await carta()];
     }
     await seguent();
