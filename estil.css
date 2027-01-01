@@ -28,3 +28,7 @@ body.lobby #config>*,body.lobby #sala,[id^=b_],#menu>*,#final,#info{animation:en
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #ajuda_bt{width:var(--alt);height:var(--alt);padding:0!important}
 @media (min-width:701px) and (min-height:501px){body.tv:not(.lobby){padding-bottom:7vh}}
+/* idiomes: la mateixa pastilla segmentada que el selector de mode de joc */
+body.lobby #idiomes{height:46px;padding:4px;gap:4px;border:3px solid var(--paper);border-radius:999px;background:var(--targeta,#fff);box-sizing:border-box}
+body.lobby #idiomes button{flex:1;height:32px;min-height:0;margin:0;padding:0;border:0;border-radius:999px;translate:none!important;box-shadow:none!important}
+body.lobby #idiomes button.sel{background:var(--paper);color:#fff}
