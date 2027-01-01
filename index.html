@@ -352,6 +352,15 @@ body.mobil #paleta button{width:48px;height:48px;padding:0;margin:0;border:4px s
 body.mobil #paleta button.sel{border-color:var(--tinta);box-shadow:inset 0 0 0 3px #fff}
 body.mobil #paleta button:disabled{opacity:.2}
 </style>
+<style>
+/* durant la partida res canvia de lloc: el que s'amaga conserva el seu buit */
+body:not(.lobby) #misteri>#agafa[hidden]{display:block!important;visibility:hidden}
+body:not(.lobby) #misteri>#sona[hidden]{display:inline-block!important;visibility:hidden}
+#misteri button{translate:none!important}
+#misteri #sona{min-width:11em}
+body.tv:not(.lobby) #info{height:9vh;min-height:9vh;line-height:1.25;overflow:hidden;flex-shrink:0}
+body.mobil #info{min-height:4.5em}
+</style>
 </head>
 <body>
 <header><img id="logo" alt="" hidden><div><h1></h1><p id="subtitol"></p></div></header>
@@ -442,6 +451,7 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
+I18N.es["S'ha acabat el temps!"]="¡Se ha acabado el tiempo!";I18N.en["S'ha acabat el temps!"]="Time’s up!";
 [["Trieu color","Elegid color","Pick a colour"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const PALETA=["#2ed3c6","#ff6b6b","#ffb300","#8a5cff","#3ddc97","#ff4f8b"];
 let colors=[CONFIG.colors.equip1||PALETA[0],CONFIG.colors.equip2||PALETA[1]], triats=[false,false];
@@ -589,10 +599,19 @@ function fiRonda(be){
   else if(b>=OBJECTIU) guanya=1;
   if(guanya!==null){acabat=true;text+=". "+T("Guanya {0}!",nom(guanya));}
 }
+// si la cançó arriba al final sense resposta, es perd el torn
+function tempsEsgotat(){
+  if(!linies||colocada||acabat||carregant) return;
+  colocada=true;atura_auto();
+  text=`${T("S'ha acabat el temps!")} ${actual.titol}, ${actual.autor} (${actual.any})`;
+  if(!rapid) fiRonda(false);
+  envia();
+  if(!acabat) t_torn=setTimeout(()=>{if(!rapid) torn=1-torn;nova();},ESPERA);
+}
 function accio(a,i,n=torn,mobil=false){
   if(a==="sona"&&!colocada&&!acabat){
     // en la partida ràpida, un equip no pot parar la música a l'altre
-    if(rapid&&mobil&&!audio.paused) return;
+    if(!audio.paused) return;
     if(fi_auto){atura_auto();envia();}
     audio.paused?sonaAra():audio.pause();
   }
@@ -926,6 +945,7 @@ if(!SALA){
   $("#enrere").onclick=()=>{partida++;en_joc=false;carregant=false;const x=document.body.dataset.pas;pas(x==="joc"?"equip":x==="lliure"?"sol":"inici");};
   $("#altra").onclick=()=>accio("seguent");
   $("#nova_llista").onclick=reinicia;
+  audio.onended=tempsEsgotat;
   audio.ontimeupdate=()=>$("#temps").value=audio.currentTime;
   audio.onplay=audio.onpause=()=>$("#vinil").classList.toggle("gira",!audio.paused);
   let segur;
