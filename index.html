@@ -346,6 +346,12 @@ body:not([data-pas=joc]):not([data-pas=lliure]) #altra_llista{display:none}
 #equips label:nth-child(2)::before{content:"▲";color:var(--equip2,#ff6b6b)}
 </style>
 <link rel="stylesheet" href="estil.css">
+<style>
+#paleta{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:16px 0}
+body.mobil #paleta button{width:48px;height:48px;padding:0;margin:0;border:4px solid transparent;border-radius:50%}
+body.mobil #paleta button.sel{border-color:var(--tinta);box-shadow:inset 0 0 0 3px #fff}
+body.mobil #paleta button:disabled{opacity:.2}
+</style>
 </head>
 <body>
 <header><img id="logo" alt="" hidden><div><h1></h1><p id="subtitol"></p></div></header>
@@ -386,7 +392,7 @@ body:not([data-pas=joc]):not([data-pas=lliure]) #altra_llista{display:none}
   <button id="comenca">Que sone la música!</button>
 </div>
 <div id="targetes" aria-hidden="true"><i style="background:#2ed3c6;color:#1d1b4c;rotate:-6deg">1964</i><i style="background:#ff4f8b;color:#1d1b4c;rotate:3deg">1978</i><i style="background:#1d1b4c;color:#fff;rotate:-2deg">1985</i><i style="background:#ffd23f;color:#1d1b4c;rotate:5deg">?</i><i style="background:#ff6b6b;color:#1d1b4c;rotate:-4deg">1999</i><i style="background:#2ed3c6;color:#1d1b4c;rotate:2deg">2010</i><i style="background:#ff4f8b;color:#1d1b4c;rotate:-3deg">2021</i></div>
-<div id="inscripcio" hidden><input id="nom" maxlength="20" placeholder="Nom del vostre equip"><button id="inscriu">Inscriu l'equip</button></div>
+<div id="inscripcio" hidden><input id="nom" maxlength="20" placeholder="Nom del vostre equip"><div id="paleta" role="group"></div><button id="inscriu">Inscriu l'equip</button></div>
 <div id="misteri" hidden>
   <div id="marc"><div id="vinil"></div><progress id="temps" max="30" value="0"></progress></div>
   <div id="agafa">De quin any soc?</div>
@@ -436,6 +442,16 @@ function idioma(l){
 const OBJECTIU_RAPID=CONFIG.objectiuRapid||10;
 [["Individual","Individual","Solo"],["En equip","En equipo","Teams"],["Jugar en mòbil","Jugar en el móvil","Play on your phone"],["TV i dos mòbils","TV y dos móviles","TV and two phones"],["El mateix per a tothom","El mismo para todos","Same for everyone"],["Trieu la llista","Elegid la lista","Pick the playlist"],["Per torns","Por turnos","Take turns"],["Qui abans l'encerte","Quien antes acierte","Fastest wins"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 const ids=[null,null];
+[["Trieu color","Elegid color","Pick a colour"]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
+const PALETA=["#2ed3c6","#ff6b6b","#ffb300","#8a5cff","#3ddc97","#ff4f8b"];
+let colors=[CONFIG.colors.equip1||PALETA[0],CONFIG.colors.equip2||PALETA[1]], triats=[false,false];
+function pintaColors(){colors.forEach((c,n)=>document.documentElement.style.setProperty("--equip"+(n+1),c));}
+function posaColor(n,c){
+  const altre=1-n;
+  if(!PALETA.includes(c)||(colors[altre]===c&&triats[altre])) return;
+  if(colors[altre]===c) colors[altre]=colors[n]; // l'altre encara no havia triat: s'intercanvien
+  colors[n]=c;triats[n]=true;pintaColors();
+}
 I18N.es["Inicia"]="Empezar";I18N.en["Inicia"]="Start";
 [["Amb el mòbil","Con el móvil","With your phone"],["Cada equip, el seu torn","Cada equipo, su turno","Each team in turn"],["Una altra llista","Otra lista","Another playlist"],["Els enllaços curts no valen: obriu-lo en el navegador i copieu l'adreça llarga.","Los enlaces cortos no valen: abridlo en el navegador y copiad la dirección larga.","Short links don't work: open it in a browser and copy the long address."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
 [["Última oportunitat per a {0}!","¡Última oportunidad para {0}!","Last chance for {0}!"],["Empat a {0}! Mort sobtada.","¡Empate a {0}! Muerte súbita.","Tied at {0}! Sudden death."],["Mort sobtada","Muerte súbita","Sudden death"],["Seguim amb la mort sobtada.","Sigue la muerte súbita.","Sudden death goes on."]].forEach(([ca,es,en])=>{I18N.es[ca]=es;I18N.en[ca]=en;});
@@ -589,7 +605,7 @@ function accio(a,i,n=torn,mobil=false){
 let codi_sala="";
 function desa(){
   if(SALA) return;
-  try{sessionStorage.qa_tele=JSON.stringify({codi:codi_sala,ids,noms,rapid,pas:document.body.dataset.pas,usades:[...usades],
+  try{sessionStorage.qa_tele=JSON.stringify({codi:codi_sala,ids,noms,colors,triats,rapid,pas:document.body.dataset.pas,usades:[...usades],
     joc:linies?{pistes,pila,actual,linies,torn,colocada,acabat,text,errors,punts,fora,error,sonades,mort,primer,carrega:carregaSo}:null});}catch(e){}
 }
 function guardat(){
@@ -599,6 +615,7 @@ function guardat(){
 }
 async function represa(v){
   v.ids.forEach((x,n)=>ids[n]=x);v.noms.forEach((x,n)=>{noms[n]=x;$("#nom"+n).value=x;});
+  if(v.colors){colors=v.colors;triats=v.triats;pintaColors();}
   rapid=v.rapid;v.usades.forEach(x=>usades.add(x));
   pas(v.pas||"inici");
   const j=v.joc;
@@ -617,10 +634,10 @@ async function represa(v){
 }
 function envia(){
   desa();
-  const estat={rev:colocada&&!carregaSo?actual?.id:null,lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora,carrega:carregaSo,auto:fi_auto?Math.max(0,fi_auto-Date.now()):0};
+  const estat={colors,rev:colocada&&!carregaSo?actual?.id:null,lang,noms,errors,torn,colocada,acabat,text,rapid,punts,fora,carrega:carregaSo,auto:fi_auto?Math.max(0,fi_auto-Date.now()):0};
   mobils.forEach((c,n)=>{
     if(!c) return;
-    if(!linies) return c.send({jo:n,lang,noms,espera:true});
+    if(!linies) return c.send({jo:n,lang,noms,colors,triats,espera:true});
     const quina=rapid?0:n;
     c.send({...estat,jo:n,quina,linies:[linies[quina]],error:error?.n===quina?error:null});
   });
@@ -629,7 +646,8 @@ function envia(){
 function lobby(){
   [0,1].forEach(n=>$("#estat"+n).textContent=T(mobils[n]?"Mòbil connectat ✓":"Sense mòbil"));
 }
-function registra(n,v){
+function registra(n,v,color){
+  posaColor(n,color);
   noms[n]=String(v||"").trim().slice(0,20);$("#nom"+n).value=noms[n];envia();
 }
 function reinicia(){
@@ -697,7 +715,7 @@ function creaSala(codi=Math.random().toString(36).slice(2,6),intents=0){
         ids[n]=d.id;mobils[n]=c;lobby();return envia();
       }
       if(n<0||mobils[n]!==c) return;
-      if(d.a==="nom") return registra(n,d.nom);
+      if(d.a==="nom") return registra(n,d.nom,d.color);
       if(d.a==="mira"){ if(!rapid&&n===actor()) mira(d.i); return; }
       if(linies&&!carregant&&(rapid||n===actor()||acabat)) accio(d.a,d.i,n,true); // només actua qui té el torn
     });
@@ -835,7 +853,14 @@ if(SALA){
           bot_ple.textContent=T("Torna a provar");bot_ple.hidden=false;return;
         }
         jo=v.jo;if(v.lang!==lang) idioma(v.lang);
+        // vibra quan l'equip suma una errada (l'iPhone no ho permet)
+        if(v.errors){if(errades_ant!==null&&v.errors[v.jo]>errades_ant) navigator.vibrate?.([250,100,250]);errades_ant=v.errors[v.jo];}
+        if(v.colors){colors=v.colors;pintaColors();}
         if(v.espera){
+          const ocupat=v.triats?.[1-jo]?colors[1-jo]:null;
+          if(!el_meu||el_meu===ocupat||v.triats?.[jo]) el_meu=colors[jo];
+          $("#paleta").setAttribute("aria-label",T("Trieu color"));
+          document.querySelectorAll("#paleta button").forEach(b=>b.disabled=b.dataset.c===ocupat);marca();
           $("#misteri").hidden=true;$("#inscripcio").hidden=false;$("#linies").innerHTML="";
           $("#info").textContent=v.noms[jo]?T("Inscrits: {0}. Espereu que comence la partida.",v.noms[jo]):T("Poseu nom al vostre equip.");return;}
         $("#inscripcio").hidden=true;$("#misteri").hidden=false;pinta(v);
@@ -844,7 +869,13 @@ if(SALA){
     });
     p.on("error",()=>{if(p===peer) torna();});
   }
-  $("#inscriu").onclick=()=>host?.send({a:"nom",nom:$("#nom").value});
+  let el_meu=null, errades_ant=null;
+  PALETA.forEach(c=>{
+    const b=Object.assign(document.createElement("button"),{type:"button",onclick:()=>{el_meu=c;marca();}});
+    b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label",c);$("#paleta").append(b);
+  });
+  function marca(){document.querySelectorAll("#paleta button").forEach(b=>b.classList.toggle("sel",b.dataset.c===el_meu));}
+  $("#inscriu").onclick=()=>host?.send({a:"nom",nom:$("#nom").value,color:el_meu});
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState!=="visible") return;
     desperta();if(!host?.open) connecta();
@@ -855,6 +886,26 @@ if(!SALA){
   const q=new URLSearchParams(location.search).get("pas");
   pas(q==="sol"||q==="lliure"?q:"inici");
   try{$("#llista").value=localStorage.llista||CONFIG.llista;}catch(e){}
+  // la pantalla gran no ha d'entrar en repòs
+  let blocatge=null, video=null;
+  async function desvetla(){
+    if(document.visibilityState!=="visible") return;
+    try{if(!blocatge){blocatge=await navigator.wakeLock.request("screen");blocatge.onrelease=()=>blocatge=null;}}catch(e){}
+    // per a teles sense eixa funció: un vídeo mut i diminut que no para
+    try{
+      if(!video){
+        const llenç=document.createElement("canvas"), x=llenç.getContext("2d");llenç.width=llenç.height=2;
+        let k=0;setInterval(()=>{x.fillStyle=k++%2?"#000":"#010101";x.fillRect(0,0,2,2);},1000);
+        video=Object.assign(document.createElement("video"),{muted:true,playsInline:true,srcObject:llenç.captureStream()});
+        video.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none";
+        document.body.append(video);
+      }
+      if(video.paused) await video.play();
+    }catch(e){}
+  }
+  desvetla();
+  ["click","keydown"].forEach(t=>addEventListener(t,desvetla));
+  document.addEventListener("visibilitychange",desvetla);
   const v=guardat();
   if(v?.codi){creaSala(v.codi,10);represa(v);}else creaSala();
   // en eixir de la pàgina s'avisa els mòbils i s'allibera el codi
